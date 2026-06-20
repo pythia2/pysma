@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Pysma DNS Resolver</title>
+        
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&display=swap" rel="stylesheet">
+
+        <style>
+            /* 1. Official Rosé Pine Color Palette */
+            :root {
+                --base: #191724;      /* Main background */
+                --surface: #1f1d2e;   /* Panels and cards */
+                --overlay: #26233a;   /* Hover states */
+                --muted: #6e6a86;     /* Comments / Secondary text */
+                --subtle: #908caa;    /* Borders */
+                --text: #e0def4;      /* Default foreground text */
+                --love: #eb6f92;      /* Red / Errors */
+                --gold: #f6c177;      /* Yellow / Warnings / Strings */
+                --rose: #ebbcba;      /* Pink / Keys */
+                --pine: #31748f;      /* Green / Functions / Success */
+                --foam: #9ccfd8;      /* Cyan / Numbers / IP Addresses */
+                --iris: #c4a7e7;      /* Purple / Booleans / Keywords */
+                --hl-med: #403d52;    /* Highlights */
+            }
+
+            /* 2. Global Reset and Body Styling */
+            * {
+                box-sizing: border-box;
+                margin: 0;
+                padding: 0;
+            }
+
+            body {
+                background-color: var(--surface); /* Slightly lighter background for the page */
+                color: var(--text);
+                font-family: 'JetBrains Mono', monospace;
+                font-variant-ligatures: contextual;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                min-height: 100vh;
+                padding: 20px;
+            }
+
+            /* 3. The Terminal Window */
+            .terminal {
+                background-color: var(--base);
+                width: 100%;
+                max-width: 1000px;
+                border-radius: 8px;
+                border: 1px solid var(--hl-med);
+                box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+                overflow: hidden;
+            }
+
+            /* 4. Terminal Header (Fake Mac buttons and title) */
+            .terminal-header {
+                background-color: var(--surface);
+                padding: 12px 16px;
+                display: flex;
+                align-items: center;
+                border-bottom: 1px solid var(--hl-med);
+            }
+
+            .traffic-lights {
+                display: flex;
+                gap: 8px;
+                margin-right: 20px;
+            }
+
+            .light {
+                width: 12px;
+                height: 12px;
+                border-radius: 50%;
+            }
+
+            .light-red { background-color: var(--love); }
+            .light-yellow { background-color: var(--gold); }
+            .light-green { background-color: var(--pine); }
+
+            .header-title {
+                color: var(--muted);
+                font-size: 0.85rem;
+                user-select: none;
+            }
+
+            /* 5. Terminal Body & Code */
+            .terminal-body {
+                padding: 24px;
+                font-size: 0.95rem;
+                line-height: 1.6;
+                overflow-x: auto; /* Adds scrollbar if data gets too wide */
+            }
+
+            .records-body {
+                padding: 24px;
+                font-size: 0.95rem;
+                line-height: 1.6;
+                
+                word-wrap: break-word;
+                word-break: break-all;
+            }
+
+            .prompt { color: var(--rose); font-weight: bold; }
+            .path { color: var(--iris); }
+            .command { color: var(--text); }
+
+            /* 6. Syntax Highlighting Classes for your Jinja2 Data */
+            .record-type { color: var(--iris); font-weight: bold; }
+            .ip-address { color: var(--foam); }
+            .domain { color: var(--gold); }
+            .paranthesis { color: var(--subtle); }
+            .record-heading { color: var(--rose); }
+            .pine { color: var(--pine); }
+            .rose { color: var(--rose); }
+            .gold { color: var(--gold); }
+            .iris { color: var(--iris); }
+            .muted { color: var(--muted); }
+            .record-label-valid { color: var(--pine); }
+            .record-label-invalid { color: var(--love); }
+            .invalid-record { color: var(--love); }
+            .valid-record { color: var(--text); }
+            .ttl { color: var(--muted); }
+            .status-ok { color: var(--pine); }
+            .status-error { color: var(--love); }
+            
+            /* A pre-formatted block for raw JSON payloads if needed */
+            pre {
+                background-color: var(--overlay);
+                padding: 16px;
+                border-radius: 6px;
+                margin-top: 16px;
+                color: var(--text);
+                border: 1px solid var(--hl-med);
+            }
+            /* --- Form & Input Styling --- */
+            .query-form {
+                display: flex;
+                align-items: center;
+                flex-wrap: wrap; /* Keeps it clean on smaller screens */
+                margin-bottom: 24px;
+                gap: 8px; 
+            }
+
+            .command-prefix {
+                color: var(--text);
+            }
+
+            .domain-input {
+                background: transparent;
+                border: none;
+                border-bottom: 1px dashed var(--muted);
+                color: var(--gold); /* Typed text appears in the Gold theme color */
+                font-family: inherit;
+                font-size: inherit;
+                padding: 2px 4px;
+                width: 200px;
+                outline: none;
+                transition: all 0.2s ease;
+            }
+
+            .domain-input:focus {
+                border-bottom: 1px solid var(--iris); /* Changes to purple when clicked */
+                background-color: var(--overlay);
+                border-radius: 2px;
+            }
+
+            .domain-input::placeholder {
+                color: var(--muted);
+                opacity: 0.4;
+            }
+
+            .submit-btn {
+                background-color: var(--pine);
+                color: var(--base);
+                border: none;
+                padding: 4px 12px;
+                border-radius: 4px;
+                font-family: inherit;
+                font-weight: bold;
+                font-size: 0.85rem;
+                cursor: pointer;
+                transition: transform 0.1s, opacity 0.2s;
+            }
+
+            .submit-btn:hover {
+                opacity: 0.85;
+            }
+
+            .submit-btn:active {
+                transform: scale(0.95); /* Satisfying little click effect */
+            }
+
+            /* 1. Style the text that triggers the popup */
+            .error-tooltip {
+                position: relative;
+                cursor: help; /* Changes cursor to a question mark */
+                /* text-decoration: underline; */
+                text-decoration-style: dotted;
+                text-decoration-color: var(--love); /* Red dotted underline */
+            }
+
+            /* 2. Build the hidden popup box */
+            .error-tooltip::after {
+                content: attr(data-error); /* Pulls the text directly from your Jinja2 HTML */
+                position: absolute;
+                bottom: 130%; /* Positions it just above the text */
+                left: 50%;
+                transform: translateX(-50%);
+                
+                /* Rosé Pine Styling */
+                background-color: var(--surface);
+                color: var(--text);
+                border: 1px solid var(--love);
+                padding: 8px 12px;
+                border-radius: 6px;
+                font-size: 0.85rem;
+                box-shadow: 0 10px 20px rgba(0, 0, 0, 0.5);
+                z-index: 100;
+                
+                /* Make sure long Dmarcian error messages don't break the layout */
+                width: max-content;
+                max-width: 400px;
+                white-space: normal;
+                line-height: 1.4;
+                
+                /* Hide it by default with a smooth transition */
+                opacity: 0;
+                visibility: hidden;
+                transition: opacity 0.2s ease, transform 0.2s ease;
+            }
+
+            /* 3. Reveal the popup when hovered */
+            .error-tooltip:hover::after {
+                opacity: 1;
+                visibility: visible;
+                transform: translateX(-50%) translateY(-5px); /* Gives it a tiny upward 'pop' animation */
+            }
+            /* Pull the entire word and its popup to the front when hovered */
+
+
+
+
+
+        </style>
+    </head>
+    <body>
+
+        <div class="terminal">
+            <div class="terminal-header">
+                <div class="traffic-lights">
+                    <div class="light light-red"></div>
+                    <div class="light light-yellow"></div>
+                    <div class="light light-green"></div>
+                </div>
+                <div class="header-title">pysma-resolver — bash — 80x24</div>
+            </div>
+
+            <div class="terminal-body">
+                <div style="margin-bottom: 20px;">
+                    <span class="prompt">guest@pysma</span>:<span class="path">~/dns</span>$ <span class="command">query --domain example.com</span>
+                </div>
+                <div style="margin-bottom: 20px;">
+                    <p>You are visiting from IP Address: {{ request.client.host }}</p>
+                    <p>The URL you are currently on is: {{ request.url }}</p>
+                    <span class="record-type">record.type</span> 
+                    <span class="domain">record.name</span> -> 
+                    <span class="ip-address">record.value</span><br>
+                </div>
+                <p>{{domain}}</p>
+                <div style="margin-bottom: 20px;">
+                    <form class="query-form" action="/" method="GET">
+                        <span class="prompt">guest@pysma</span>:<span class="path">~/dns</span>$ 
+                        <span class="command-prefix">query --domain</span>
+                        
+                        <input type="text" name="domain" class="domain-input" placeholder="example.com" required autocomplete="off" spellcheck="false" autofocus>
+                        
+                        <button type="submit" class="submit-btn">SEND ↵</button>
+                    </form>
+                </div>
+            </div>
+            <div class="records-body">
+                <div style="margin-bottom: 20px;">
+                    {% if dmarc and dmarc.valid %}
+                        {% for record in dmarc.records %}
+                            
+                            {% if record.valid %}
+                                <p class="record-heading">DMARC Record <span class="record-label-valid">[VALID] : Reporting to dmarcian ✔ </span></p>
+                            {% else %}
+                                <p class="record-heading">DMARC Record <span class="record-label-valid">[INVALID]</span></p>
+                            {% endif %}
+                            
+                            <p>
+                            {% for tag in record.tags %}
+                                {% if tag.valid %}
+                                <span class="valid-record">{{ tag.key }}={{ tag.value }};</span>
+                                {% else %}
+                                    <span class="invalid-record error-tooltip" 
+                                        data-error="{% for msg in tag.messages %}{{ msg.text }} {% endfor %}">
+                                        {{ tag.key }}={{ tag.value }}
+                                    </span>
+                                {% endif %}
+                                
+                            {% endfor %}
+                            </p>
+
+                        {% endfor %}
+                    {% endif %}
+
+                </div>
+                
+                <div style="margin-bottom: 20px;"> 
+                        
+             
+                    
+                    {% if spf %}
+                    {% for record in spf.records %}
+                        {% if record.valid %}
+                            <p class="record-heading">SPF Record <span class="record-label-valid">[VALID]</span></p>
+                        {% else %}
+                            <p class="record-heading">SPF Record <span class="record-label-invalid">[INVALID]</span></p>
+                        {% endif %}
+                        
+                        <p>
+                            <span class="valid-record">v=spf1</span>
+                        {% for term in record.terms %}
+                            {% if term.valid %}
+                                <span class="valid-record">{{ term.value }}</span>
+                            {% else %}
+                                <span class="invalid-record error-tooltip" 
+                                    data-error="
+                                    {%- for msg in term.messages -%} {{ msg.text }} {%- endfor -%}
+                                    {%- if term.result and term.result.messages -%}
+                                        {%- for msg in term.result.messages -%} {{ msg.text }} {%- endfor -%}
+                                    {%- endif -%}
+                                    ">
+                                    {{ term.value }}
+                                </span>
+                            {% endif %}
+                        {% endfor %}
+                        
+                        
+                        </p>
+                    {% endfor %}
+                    {% endif %}
+                </div>
+                
+                {% if dkim and dkim.status == 'success' %}
+                    <div style="margin-bottom: 20px;">
+                        <p class="record-heading">DKIM Keys Found</p>
+
+                        {% for item in dkim.data %}
+                            <div style="margin-bottom: 12px; padding-left: 1ch;">
+                                <span class="pine">selector(<span class="iris">{{ item.selector }}</span>)</span> 
+                                <span class="gold">[{{ item.rdtype }}]</span> 
+                                <span class="pine">path:</span> <span class="muted">{{ item.query_name }}</span><br>
+                                
+                                {% if item.rdtype == "CNAME" %}
+                                    &nbsp;&nbsp;<span class="pine">└─ target:</span> <span class="muted">{{ item.canonical_name }}</span><br>
+                                {% endif %}
+
+                                &nbsp;&nbsp;<span class="pine">└─ key:</span> 
+                                <span class="text" style="word-break: break-all; font-size: 0.85rem;">
+                                    {% for key_string in item.record %}
+                                        {{ key_string }}
+                                    {% endfor %}
+                                </span>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% elif dkim and dkim.status == 'fail' %}
+                    <div class="records-body">
+                        <span class="status-error">✖ DKIM Lookup Failed (Code: {{ dkim.code }})</span>
+                    </div>
+                {% endif %}
+
+                {% if other %}
+                {% for record_type, record_list in other.items() %}
+                    {% if record_type != 'domain' %}
+                        <div style="margin-bottom: 20px;"> 
+                            <p class="record-heading">{{record_type}}</p>
+                            <p>
+                                {% for record in record_list %}
+                                    {% if not record %}
+                                        <span class="record-label-invalid">{{record}}</span><br>
+                                    {% else %}
+                                        {{record}}<br>
+                                    {% endif %}
+                                {% endfor %}
+                            </p>
+                        </div>
+                    {% endif %}
+                {% endfor %}
+                {% endif %}
+            </div>
+            <pre style="margin-bottom: 20px; font-size: 0.8rem;"><code>Notes on SPF Record:<br><span class="record-label-invalid">includ:spf.messagingengine.com:</span> Invalid \"unknown\" mechanism (\"unknown\": \"includ:spf.messagingengine.com\" is unknown mechanism. Valid mechanisms are \"all\" \"include\" \"a\" \"mx\" \"ip4\" \"ip6\" \"exists\" and \"ptr\" (\"ptr\" is deprecated and should not be used).<br><span class="record-label-invalid">include:why.kalfoglou.com:</span> No SPF record found for \"why.kalfoglou.com\".</code></pre>
+        </div>
+
+        
+
+    </body>
+</html>
+        
+        
+        

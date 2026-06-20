@@ -1,0 +1,13 @@
+name: pysma
+
+services:
+  fastapi:
+    build:
+      context: .
+      dockerfile: compose/fast-api/Dockerfile
+    ports:
+      - "8001:8001"
+    volumes:
+      - ./project:/code
+    env_file:
+      - .env

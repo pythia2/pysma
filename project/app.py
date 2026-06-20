@@ -1,0 +1,60 @@
+import logging
+import sys
+from contextlib import asynccontextmanager
+
+import dkim as dkim
+import queries as query
+from dmarcian_client import AsyncDmarcianClient
+from fastapi import FastAPI, Request
+from fastapi.templating import Jinja2Templates
+
+logging.basicConfig(
+    stream=sys.stdout, level=logging.INFO, format="%(levelname)s:     %(message)s"
+)
+logger = logging.getLogger("pysma")
+
+dmarcian_api = None
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    global dmarcian_api
+
+    dmarcian_api = AsyncDmarcianClient()
+    logger.info("Dmarcian Async Client started.")
+    yield
+
+    await dmarcian_api.close()
+    logger.info("Dmarcian Async Client closed.")
+
+
+app = FastAPI(lifespan=lifespan)
+templates = Jinja2Templates(directory="templates")
+
+
+@app.get("/")
+async def home(request: Request, domain: str | None = None):
+    dmarc_data = None
+    spf_data = None
+    dkim_data = None
+    query_data = None
+
+    if domain and dmarcian_api:
+
+        dmarc_data, spf_data = await dmarcian_api.run_all(domain)
+
+        dkim_data = await dkim.run_dkim_query(domain)
+        query_data = await query.query_records(domain)
+        logger.info(query_data)
+
+    return templates.TemplateResponse(
+        request=request,
+        name="index.html",
+        context={
+            "domain": domain,
+            "dmarc": dmarc_data,
+            "spf": spf_data,
+            "dkim": dkim_data,
+            "other": query_data,
+        },
+    )

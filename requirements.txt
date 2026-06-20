@@ -1,0 +1,6 @@
+fastapi
+uvicorn
+gunicorn
+dnspython
+Jinja2
+httpx
