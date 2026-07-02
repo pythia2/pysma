@@ -7,10 +7,9 @@ logger = logging.getLogger("pysma")
 
 class AsyncDmarcianClient:
     def __init__(self):
-        self.api_token = os.getenv("API_KEY") 
-        self.base_url = "https://ap.dmarcian.com/api/v1"
+        self.api_token: str | None = os.getenv("API_KEY") 
+        self.base_url: str = "https://ap.dmarcian.com/api/v1"
         
-        # httpx.AsyncClient is the async equivalent of requests.Session()
         self.client = httpx.AsyncClient(
             headers={
                 "Content-Type": "application/json",
@@ -25,9 +24,10 @@ class AsyncDmarcianClient:
         try:
             # Note the 'await' keyword here
             response = await self.client.post(url, json={"domain": domain})
-            response.raise_for_status()
-            
-            return response.json()
+            _ = response.raise_for_status()
+
+            data: dict[str, object] = response.json()
+            return data
             
         except httpx.HTTPStatusError as e:
             logger.error(f"Dmarcian API returned {e.response.status_code} for {query_type} on {domain}")
@@ -37,8 +37,6 @@ class AsyncDmarcianClient:
             return None
 
     async def run_all(self, domain: str):
-        # PERFORMANCE BOOST: asyncio.gather runs both network requests concurrently.
-        # The total time taken will only be as long as the slowest query, not both combined!
         dmarc_result, spf_result = await asyncio.gather(
             self.query("dmarc", domain),
             self.query("spf", domain)

@@ -1,12 +1,20 @@
 import asyncio
+import logging
+import sys
 
-import dns.asyncresolver
+from dns.asyncresolver import Resolver
 from dkim_selectors import SELECTORS
 
 from dataclasses import dataclass
 
+logging.basicConfig(
+    stream=sys.stdout, level=logging.INFO, format="%(levelname)s:     %(message)s"
+)
+logger = logging.getLogger("pysma")
+
 NAMESERVERS = ["8.8.8.8", "1.1.1.1"]
 TIMEOUT = 2
+
 
 
 @dataclass
@@ -18,7 +26,7 @@ class DKIMResponse:
     data: list[dict]
 
 async def run_dkim_query(domain: str):
-    data = []
+    data: list[dict[str, str | list[str]] | None] = []
     try:
         results = await gather_dns_results(domain)
         for result in results:
@@ -32,8 +40,8 @@ async def run_dkim_query(domain: str):
         response = DKIMResponse("fail", 500, 0, domain, data)
         return response
 
-async def gather_dns_results(domain):
-    resolver = dns.asyncresolver.Resolver(configure=False)
+async def gather_dns_results(domain: str):
+    resolver = Resolver(configure=False)
     resolver.nameservers = NAMESERVERS
     resolver.timeout = TIMEOUT
 
@@ -43,13 +51,13 @@ async def gather_dns_results(domain):
     return results
 
 
-async def async_resolve_dkim(selector, domain, resolver):
+async def async_resolve_dkim(selector: str, domain: str, resolver: Resolver):
     qname = f"{selector}._domainkey.{domain}"
     try:
         answer = await resolver.resolve(qname, "TXT")
         if answer:
+            record: list[str] = []
             if answer.chaining_result.cnames:
-                record = []
                 for item in answer:
                     remove_quotes = item.to_text().replace('" "', "")
                     remove_space = remove_quotes.replace('"', "")
@@ -63,7 +71,6 @@ async def async_resolve_dkim(selector, domain, resolver):
                 }
 
             else:
-                record = []
                 for item in answer:
                     remove_quotes = item.to_text().replace('" "', "")
                     remove_space = remove_quotes.replace('"', "")
@@ -76,5 +83,5 @@ async def async_resolve_dkim(selector, domain, resolver):
                     "record": record,
                 }
 
-    except Exception as e:
+    except Exception:
         return None

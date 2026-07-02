@@ -15,12 +15,12 @@ logger = logging.getLogger("pysma")
 
 dmarcian_api = None
 
-
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    global dmarcian_api
 
-    dmarcian_api = AsyncDmarcianClient()
+    global dmarcian_api 
+
+    dmarcian_api = AsyncDmarcianClient() #aosid asdjhsa
     logger.info("Dmarcian Async Client started.")
     yield
 
@@ -42,10 +42,8 @@ async def home(request: Request, domain: str | None = None):
     if domain and dmarcian_api:
 
         dmarc_data, spf_data = await dmarcian_api.run_all(domain)
-
         dkim_data = await dkim.run_dkim_query(domain)
         query_data = await query.query_records(domain)
-        logger.info(query_data)
 
     return templates.TemplateResponse(
         request=request,

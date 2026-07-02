@@ -13,18 +13,18 @@
         <style>
             /* 1. Official Rosé Pine Color Palette */
             :root {
-                --base: #191724;      /* Main background */
+                --base: #0f0f0f;      /* Main background */
                 --surface: #1f1d2e;   /* Panels and cards */
                 --overlay: #26233a;   /* Hover states */
-                --muted: #6e6a86;     /* Comments / Secondary text */
-                --subtle: #908caa;    /* Borders */
-                --text: #e0def4;      /* Default foreground text */
-                --love: #eb6f92;      /* Red / Errors */
-                --gold: #f6c177;      /* Yellow / Warnings / Strings */
-                --rose: #ebbcba;      /* Pink / Keys */
-                --pine: #31748f;      /* Green / Functions / Success */
-                --foam: #9ccfd8;      /* Cyan / Numbers / IP Addresses */
-                --iris: #c4a7e7;      /* Purple / Booleans / Keywords */
+                --muted: #aaaaaa;     /* Comments / Secondary text */
+                --subtle: #999999;    /* Borders */
+                --text: #c1c1c1;      /* Default foreground text */
+                --love: #986967;      /* Red / Errors */
+                --gold: #BF956A;      /* Yellow / Warnings / Strings */
+                --rose: #d39c9b;      /* Pink / Keys */
+                --pine: #506d6e;      /* Green / Functions / Success */
+                --foam: #888888;      /* Cyan / Numbers / IP Addresses */
+                --iris: #888888;      /* Purple / Booleans / Keywords */
                 --hl-med: #403d52;    /* Highlights */
             }
 
@@ -288,7 +288,7 @@
             .dkim-full-key {
                 margin-top: 10px;
                 padding: 12px;
-                background-color: var(--overlay);
+                background-color: var(--base);
                 border: 1px dashed var(--hl-med);
                 border-radius: 6px;
                 word-break: break-all;
@@ -451,10 +451,10 @@
 
                         {% for item in dkim.data %}
                             <div style="margin-bottom: 12px; padding-left: 1ch;">
-                                <span class="foam">{{ item.selector }}</span>
-                                <span class="gold">[{{ item.rdtype }}]</span><br>
+                                <span class="foam">{{ item.selector }}:</span>
+                                <span class="gold">{{ item.rdtype }}</span><br>
 
-                                &nbsp;&nbsp;<span class="iris">└─ path:</span> <span class="muted">{{ item.query_name }}</span><br>
+                                &nbsp;&nbsp;<span class="iris">└─ path:</span> <span class="subtle">{{ item.query_name }}</span><br>
 
                                 {% if item.rdtype == "CNAME" %}
                                     &nbsp;&nbsp;<span class="iris">└─ target:</span> <span class="muted">{{ item.canonical_name }}</span><br>

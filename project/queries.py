@@ -2,7 +2,7 @@ import dns.resolver
 import asyncio
 import dns.asyncresolver
 import dns.exception
-from dkim_selectors import SELECTORS
+
 
 def resolve(domain, type):
     try:
