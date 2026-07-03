@@ -56,3 +56,10 @@ async def home(request: Request, domain: str | None = None):
             "other": query_data,
         },
     )
+
+@app.get("/api/dkim/{domain}")
+async def read_api_data(domain: str):
+    dkim_data = await dkim.run_dkim_query(domain)
+    
+    return dkim_data
+    

@@ -123,6 +123,7 @@
             .muted { color: var(--muted); }
             .foam { color: var(--foam); }
             .text { color: var(--text); }
+            .love { color: var(--love); }
             .record-label-valid { color: var(--pine); }
             .record-label-invalid { color: var(--love); }
             .invalid-record { color: var(--love); }
@@ -362,9 +363,9 @@
                         {% if dmarc.valid %}
                             {% for record in dmarc.records %}
                                 {% if "dmarcian" in record.txt %}
-                                    <p class="record-heading">DMARC Record <span class="record-label-valid">[VALID] : Reporting to dmarcian ✔ </span></p>
+                                    <p class="record-heading">DMARC Record <span class="record-label-valid">[VALID] Reporting to dmarcian ✔ </span></p>
                                 {% else %}
-                                    <p class="record-heading">DMARC Record <span class="record-label-valid">[VALID]</span></p>
+                                    <p class="record-heading">DMARC Record <span class="record-label-valid">[VALID]</p>
                                 {% endif %}
                             {% endfor %}
                         {% else %}
@@ -372,9 +373,37 @@
 
                         {% for record in dmarc.records %}
                             <p><span class="valid-record">{{ record.txt }}</span></p>
-
-
                         {% endfor %}
+
+                        <div class="dkim-full-key" style="margin-bottom: 12px; padding-left: 20px; padding-right: 20px;">
+
+                        </div>
+                        {% if dmarc.messages or (dmarc.records | selectattr('messages') | list) %}
+                            <div class="dkim-full-key">
+                                <span class="love">Warnings:</span><br>
+                                <ul style="padding-left: 15px;">
+                                    <li><span class="subtle">DMARC record is currently setup under both "kalfoglou.com" and "_dmarc.kalfoglou.com". The DMARC record at "kalfoglou.com" should be removed</span></li>
+                                    <li><span class="text">DMARC record has no "rua" tag so you cannot receive DMARC reports.</span></li>
+                                </ul>
+                            </div>
+                        {% endif %}
+                        <!--{% for msg in dmarc.messages %}
+                            lala {{msg.text}}
+                        {% endfor %}
+
+                        {% for record in dmarc.records %}
+                            wawa
+                            {% if record.messages %}
+
+                                    {% for msg in record.messages %}
+
+                                            {{ msg.text }}
+                                    {% endfor %}
+
+                            {% else %}
+                                <p>No issues found with this specific record.</p>
+                                {% endif %}
+                        {% endfor %}-->
 
                     {% elif dmarc and not dmarc.valid %}
 

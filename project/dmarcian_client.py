@@ -41,7 +41,7 @@ class AsyncDmarcianClient:
             self.query("dmarc", domain),
             self.query("spf", domain)
         )
-        
+        logger.info(dmarc_result)
         return dmarc_result, spf_result
 
     async def close(self):
