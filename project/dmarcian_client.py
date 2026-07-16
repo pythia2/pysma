@@ -22,7 +22,6 @@ class AsyncDmarcianClient:
         url = f"{self.base_url}/{query_type}/inspect/"
         
         try:
-            # Note the 'await' keyword here
             response = await self.client.post(url, json={"domain": domain})
             _ = response.raise_for_status()
 
@@ -41,9 +40,25 @@ class AsyncDmarcianClient:
             self.query("dmarc", domain),
             self.query("spf", domain)
         )
-        logger.info(dmarc_result)
         return dmarc_result, spf_result
 
     async def close(self):
-        # It is best practice to cleanly close the client when the server shuts down
         await self.client.aclose()
+
+    async def dkim_inspector(self, dkim_data, domain):
+        url = "https://ap.dmarcian.com/api/dkim/inspect/"
+        
+            
+        found_selectors = [item.get("selector") for item in dkim_data if item.get("selector")]
+            
+
+        responses = await asyncio.gather(
+            *(
+                self.client.post(url, json={"domain": domain, "selector": selector})
+                for selector in found_selectors
+            )
+        )
+        
+        json_results = [response.json() for response in responses]
+        
+        return json_results

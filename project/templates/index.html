@@ -13,19 +13,20 @@
         <style>
             /* 1. Official Rosé Pine Color Palette */
             :root {
-                --base: #0f0f0f;      /* Main background */
-                --surface: #1f1d2e;   /* Panels and cards */
-                --overlay: #26233a;   /* Hover states */
-                --muted: #aaaaaa;     /* Comments / Secondary text */
-                --subtle: #999999;    /* Borders */
-                --text: #c1c1c1;      /* Default foreground text */
-                --love: #986967;      /* Red / Errors */
-                --gold: #BF956A;      /* Yellow / Warnings / Strings */
-                --rose: #d39c9b;      /* Pink / Keys */
-                --pine: #506d6e;      /* Green / Functions / Success */
-                --foam: #888888;      /* Cyan / Numbers / IP Addresses */
-                --iris: #888888;      /* Purple / Booleans / Keywords */
-                --hl-med: #403d52;    /* Highlights */
+                --base: #0f0f0f;
+                --surface: #1a1a1a;
+                --overlay: #212121;
+                --muted: #aaaaaa;
+                --subtle: #999999;
+                --text: #c1c1c1;
+                --love: #986967;
+                --gold: #BF956A;
+                --rose: #d39c9b;
+                --pine: #506d6e;
+                --foam: #888888;
+                --iris: #888888;
+                --hl-med: #333333;
+                --hl-med2: #525252;
             }
 
             /* 2. Global Reset and Body Styling */
@@ -139,7 +140,7 @@
                 border-radius: 6px;
                 margin-top: 16px;
                 color: var(--text);
-                border: 1px solid var(--hl-med);
+                border: 1px solid var(--hl-med2);
             }
             /* --- Form & Input Styling --- */
             .query-form {
@@ -290,7 +291,7 @@
                 margin-top: 10px;
                 padding: 12px;
                 background-color: var(--base);
-                border: 1px dashed var(--hl-med);
+                border: 1px dashed var(--hl-med2);
                 border-radius: 6px;
                 word-break: break-all;
                 font-size: 0.85rem;
@@ -357,131 +358,390 @@
                         <p style="font-size: 1.4rem !important;" class="record-heading">Domain: <span class="gold">{{domain}}</span></p>
                     </div>
                 {% endif %}
-                <div style="margin-bottom: 20px;">
 
-                    {% if dmarc and dmarc.valid %}
+                <!--DMARC Logic-->
+                <div style="margin-bottom: 20px;">
+                    <p class="record-heading">DMARC Record
+                    {% if dmarc %}
+                        <!--Display DMARC Title if valid-->
                         {% if dmarc.valid %}
+                            <span class="record-label-valid"> [VALID]</span>
                             {% for record in dmarc.records %}
                                 {% if "dmarcian" in record.txt %}
-                                    <p class="record-heading">DMARC Record <span class="record-label-valid">[VALID] Reporting to dmarcian ✔ </span></p>
-                                {% else %}
-                                    <p class="record-heading">DMARC Record <span class="record-label-valid">[VALID]</p>
+                                <span class="record-label-valid">Reporting to dmarcian ✔ </span>
                                 {% endif %}
                             {% endfor %}
-                        {% else %}
-                        {% endif %}
-
-                        {% for record in dmarc.records %}
-                            <p><span class="valid-record">{{ record.txt }}</span></p>
-                        {% endfor %}
-
-                        <div class="dkim-full-key" style="margin-bottom: 12px; padding-left: 20px; padding-right: 20px;">
-
-                        </div>
-                        {% if dmarc.messages or (dmarc.records | selectattr('messages') | list) %}
-                            <div class="dkim-full-key">
-                                <span class="love">Warnings:</span><br>
-                                <ul style="padding-left: 15px;">
-                                    <li><span class="subtle">DMARC record is currently setup under both "kalfoglou.com" and "_dmarc.kalfoglou.com". The DMARC record at "kalfoglou.com" should be removed</span></li>
-                                    <li><span class="text">DMARC record has no "rua" tag so you cannot receive DMARC reports.</span></li>
-                                </ul>
-                            </div>
-                        {% endif %}
-                        <!--{% for msg in dmarc.messages %}
-                            lala {{msg.text}}
-                        {% endfor %}
-
-                        {% for record in dmarc.records %}
-                            wawa
-                            {% if record.messages %}
-
-                                    {% for msg in record.messages %}
-
-                                            {{ msg.text }}
-                                    {% endfor %}
+                        <!--Display DMARC Title if NOT valid-->
+                        {% elif not dmarc.valid %}
+                            {% if dmarc.messages %}
+                                {% for msg in dmarc.messages %}
+                                    {% if msg.code == "dmarc.error.no.record.published" %}
+                                    <!--do nothing-->
+                                    {% else %}
+                                        <span class="record-label-invalid"> [INVALID]</span>
+                                    {% endif %}
+                                {% endfor %}
 
                             {% else %}
-                                <p>No issues found with this specific record.</p>
-                                {% endif %}
-                        {% endfor %}-->
+                                <span class="record-label-invalid"> [INVALID]</span>
+                            {% endif %}
+                        {% endif %}
+                        </p>
 
-                    {% elif dmarc and not dmarc.valid %}
+                        <!--Display DMARC record-->
+                        {% if dmarc.records %}
+                            <!--Valid DMARC record-->
+                            {% if dmarc.valid %}
+                                {% for record in dmarc.records %}
+                                    <p><span class="valid-record">{{ record.txt }}</span></p>
+                                {% endfor %}
+                            <!--Invalid DMARC record-->
+                            {% elif not dmarc.valid %}
+                                <!--Setting varible if multiple DMARC records found-->
+                                {% set multiple = namespace(has_multiple=false) %}
+                                    {% if dmarc.messages %}
+                                        {% for msg in dmarc.messages %}
+                                            {% if msg.code == "dmarc.multiple_records" %}
+                                                {% set multiple.has_multiple = true %}
+                                            {% endif %}
+                                        {% endfor %}
+                                    {% endif %}
+
+                                {% for record in dmarc.records %}
+                                    <!--Multiple DMARC records must be shown in all red-->
+                                    {% if multiple.has_multiple %}
+                                            {% for tag in record.tags %}
+                                                {% if tag.valid %}
+                                                <span class="invalid-record">{{ tag.key }}={{ tag.value }};</span>
+                                                {% else %}
+                                                    <span class="invalid-record error-tooltip"
+                                                        data-error="{% for msg in tag.messages %}{{ msg.text }} {% endfor %}">
+                                                        {{ tag.key }}={{ tag.value }}
+                                                    </span>
+                                                {% endif %}
+                                            {% endfor %}<br>
+                                    {% else %}
+                                        <!--Show invalid DMARC record with red tag highlighting-->
+                                        {% for tag in record.tags %}
+                                            {% if tag.valid %}
+                                            <span class="valid-record">{{ tag.key }}={{ tag.value }};</span>
+                                            {% else %}
+                                                <span class="invalid-record error-tooltip"
+                                                    data-error="{% for msg in tag.messages %}{{ msg.text }} {% endfor %}">
+                                                    {{ tag.key }}={{ tag.value }}
+                                                </span>
+                                            {% endif %}
+                                        {% endfor %}<br>
+                                    {% endif %}
+
+                                {% endfor %}
+                            {% endif %}
+                        <!--No DMARC record found, but there is an inherited record-->
+                        {% else %}
+                            {% if dmarc.messages %}
+                                {% for msg in dmarc.messages %}
+                                    {% if msg.code == "dmarc.parent.domain.policy.reject" %}
+                                        <p><span class="valid-record">p=reject(org)</span></p>
+                                    {% elif msg.code == "dmarc.parent.domain.policy.quarantine" %}
+                                        <p><span class="valid-record">p=quarantine(org)</span></p>
+                                    {% elif msg.code == "dmarc.parent.domain.policy.none" %}
+                                        <p><span class="valid-record">p=none(org)</span></p>
+                                    {% else %}
+                                        <p><span class="invalid-record">None</span></p>
+                                    {% endif %}
+                                {% endfor %}
+                            {% endif %}
+                        {% endif %}
+
+                        <!--Set a variable to see if there are any messages to display-->
+                        {% set ns = namespace(has_messages=false) %}
 
                         {% if dmarc.messages %}
-                            {% for message in dmarc.messages %}
-                                {% if message.code == "dmarc.multiple_records" %}
-                                    <p class="record-heading">DMARC Record <span class="record-label-invalid">[INVALID] - Multiple DMARC records found.</span></p>
-                                {% elif message.code == "dmarc.record.not.valid" %}
-                                <p class="record-heading">DMARC Record <span class="record-label-invalid">[INVALID]</span></p>
-                                {% endif %}
-                            {% endfor %}
-                        {% else %}
-                            <p class="record-heading">DMARC Record <span class="record-label-invalid">[INVALID]</span></p>
+                            {% set ns.has_messages = true %}
                         {% endif %}
 
                         {% for record in dmarc.records %}
-                        <p>
+                            {% if record.messages %}
+                                {% set ns.has_messages = true %}
+                            {% endif %}
                             {% for tag in record.tags %}
-                                {% if tag.valid %}
-                                <span class="valid-record">{{ tag.key }}={{ tag.value }};</span>
-                                {% else %}
-                                    <span class="invalid-record error-tooltip"
-                                        data-error="{% for msg in tag.messages %}{{ msg.text }} {% endfor %}">
-                                        {{ tag.key }}={{ tag.value }}
-                                    </span>
+                                {% if tag.messages %}
+                                    {% for msg in tag.messages %}
+                                        {% if msg.code == "dmarc.tag.p.consider_upgrading" %}
+                                        <!--do nothing-->
+                                        {% else %}
+                                            {% set ns.has_messages = true %}
+                                        {% endif %}
+                                    {% endfor %}
                                 {% endif %}
                             {% endfor %}
-                        </p>
                         {% endfor %}
 
+                        <!--Display Warning and Info messages-->
+                        {% if ns.has_messages %}
+                        <div class="dkim-full-key">
+                            <ul style="padding-left: 15px;">
+                        {% endif %}
 
+                        <!--Display messages at the root level-->
+                        {% if dmarc.messages %}
+
+                            {% for msg in dmarc.messages %}
+
+                                {% if msg.level == "info" %}
+                                    <li><span class="love">Info: </span><span class="text">{{msg.text}}</span></li>
+                                {% endif %}
+                                {% if msg.level == "warn" %}
+                                    <li><span class="love">Warning: </span><span class="text">{{msg.text}}</span></li>
+                                {% endif %}
+                                {% if msg.level == "err" %}
+                                    <li><span class="love">Error: </span><span class="text">{{msg.text}}</span></li>
+                                {% endif %}
+                            {% endfor %}
+                        {% endif %}
+
+                        <!--Display messages at the record level-->
+                        {% for record in dmarc.records %}
+
+                            {% if record.messages %}
+                                {% for msg in record.messages %}
+                                    {% if msg.level == "info" %}
+                                        <li><span class="love">Info: </span><span class="text">{{msg.text}}</span></li>
+                                    {% endif %}
+                                    {% if msg.level == "warn" %}
+                                        <li><span class="love">Warning: </span><span class="text">{{msg.text}}</span></li>
+                                    {% endif %}
+                                    {% if msg.level == "err" %}
+                                        <li><span class="love">Error: </span><span class="text">{{msg.text}}</span></li>
+                                    {% endif %}
+                                {% endfor %}
+                            {% endif %}
+
+                            <!--Display messages at the tag level-->
+                            {% for tag in record.tags %}
+                                {% if tag.messages %}
+                                    {% for msg in tag.messages %}
+                                        {% if msg.level == "info" %}
+                                            <li><span class="love">Info: </span><span class="text">{{msg.text}}</span></li>
+                                        {% endif %}
+                                        {% if msg.level == "warn" %}
+                                            {% if msg.code == "dmarc.tag.p.consider_upgrading" %}
+                                                <!--do nothing-->
+                                            {% else %}
+                                                <li><span class="love">Warning: </span><span class="text">{{msg.text}}</span></li>
+                                            {% endif %}
+                                        {% endif %}
+                                        {% if msg.level == "err" %}
+                                            <li><span class="love">Error: </span><span class="text">{{msg.text}}</span></li>
+                                        {% endif %}
+                                    {% endfor %}
+                                {% endif %}
+                            {% endfor %}
+
+                        {% endfor %}
+
+                        {% if ns.has_messages %}
+                            </ul>
+                        </div>
+                        {% endif %}
+                    {% elif not dmarc %}
+                        <p class="valid-record">Error in processing... Try again.</p>
                     {% endif %}
 
                 </div>
-
+                <!---->
+                <!--TODO Lookup Counts for SPF-->
+                <!---->
+                <!--SPF Logic-->
                 <div style="margin-bottom: 20px;">
-
-                        </p>
-
-
-                    {% for record in spf.records %}
-                        {% if record.valid %}
-                            <p class="record-heading">SPF Record <span class="record-label-valid">[VALID]</span></p>
-                        {% else %}
-                            <p class="record-heading">SPF Record <span class="record-label-invalid">[INVALID]</span></p>
+                    <p class="record-heading">SPF Record
+                    <!--Display SPF Title-->
+                    {% if spf %}
+                        {% if spf.valid %}
+                            <span class="record-label-valid"> [VALID]</span></p>
+                        {% elif not spf.valid %}
+                            {% if spf.messages %}
+                                {% for msg in spf.messages %}
+                                    {% if msg.code == "spf.no_records" %}
+                                        <!--do nothing-->
+                                    {% else %}
+                                        <span class="record-label-invalid"> [INVALID]</span></p>
+                                    {% endif %}
+                                {% endfor %}
+                            {% else %}
+                                <span class="record-label-invalid"> [INVALID]</span></p>
+                            {% endif %}
                         {% endif %}
 
-                        <p>
-                            <span class="valid-record">v=spf1</span>
-                        {% for term in record.terms %}
-                            {% if term.valid %}
-                                <span class="valid-record">{{ term.value }}</span>
-                            {% else %}
-                                <span class="invalid-record error-tooltip"
-                                    data-error="
-                                    {%- for msg in term.messages -%} {{ msg.text }} {%- endfor -%}
-                                    {%- if term.result and term.result.messages -%}
-                                        {%- for msg in term.result.messages -%} {{ msg.text }} {%- endfor -%}
-                                    {%- endif -%}
-                                    ">
-                                    {{ term.value }}
-                                </span>
+
+                        {% if spf.records %}
+                            {% if spf.valid %}
+                                {% for record in spf.records %}
+                                    <p><span class="valid-record">{{ record.txt }}</span></p>
+                                {% endfor %}
+                            {% elif not spf.valid %}
+
+                                {% for record in spf.records %}
+
+                                        <p>v=spf1
+                                        {% for term in record.terms %}
+                                            {% if term.valid %}
+                                                <span class="valid-record">{{ term.value }}</span>
+                                            {% else %}
+                                                {% if term.result %}
+                                                    <span class="invalid-record error-tooltip"
+                                                        data-error="{% for msg in term.result.messages %}{{ msg.text }} {% endfor %}">
+                                                        {{ term.value }}
+                                                    </span>
+                                                {% else %}
+                                                    {% if term.messages %}
+                                                    <span class="invalid-record error-tooltip"
+                                                        data-error="{% for msg in term.messages %}{{ msg.text }} {% endfor %}">
+                                                        {{ term.value }}
+                                                    </span>
+                                                    {% endif %}
+                                                {% endif %}
+                                            {% endif %}
+                                        {% endfor %}
+                                        </p>
+
+                                {% endfor %}
                             {% endif %}
+
+                        {% else %}
+                            <p><span class="invalid-record">None</span></p>
+                        {% endif %}
+
+                        <!--Display SPF Messages if any messages found-->
+                        {% set spf_has_messages = namespace(spf_messages=false) %}
+
+                        {% if spf.messages %}
+                            {% set spf_has_messages.spf_messages = true %}
+                        {% endif %}
+
+                        {% for record in spf.records %}
+                            {% if record.messages %}
+                                {% set spf_has_messages.spf_messages = true %}
+                            {% endif %}
+
+                            {% for term in record.terms %}
+                                {% if term.messages %}
+                                    {% set spf_has_messages.spf_messages = true %}
+                                {% endif %}
+                                {% if 'result' in term %}
+                                    {% if term.result.messages %}
+                                        {% set spf_has_messages.spf_messages = true %}
+
+                                    {% endif %}
+                                {% endif %}
+                            {% endfor %}
                         {% endfor %}
 
+                        {% if spf_has_messages.spf_messages %}
+                        <div class="dkim-full-key">
+                            <ul style="padding-left: 15px;">
+                        {% endif %}
 
-                        </p>
-                    {% endfor %}
+                        {% if spf.messages %}
+                            {% for msg in spf.messages %}
+                                {% if msg.level == "info" %}
+                                    <li><span class="love">Info: </span><span class="text">{{msg.text}}</span></li>
+                                {% endif %}
+                                {% if msg.level == "warn" %}
+                                    <li><span class="love">Warning: </span><span class="text">{{msg.text}}</span></li>
+                                {% endif %}
+                                {% if msg.level == "err" %}
+                                    <li><span class="love">Error: </span><span class="text">{{msg.text}}</span></li>
+                                {% endif %}
+                            {% endfor %}
+                        {% endif %}
+
+                        {% for record in spf.records %}
+                            {% if record.messages %}
+                                {% if record.messages.level == "info" %}
+                                    <li><span class="love">Info: </span><span class="text">{{msg.text}}</span></li>
+                                {% endif %}
+                                {% if record.messages.level == "warn" %}
+                                    <li><span class="love">Warning: </span><span class="text">{{msg.text}}</span></li>
+                                {% endif %}
+                                {% if record.messages.level == "err" %}
+                                    <li><span class="love">Error: </span><span class="text">{{msg.text}}</span></li>
+                                {% endif %}
+
+                            {% endif %}
+                            {% for term in record.terms %}
+
+                                {% if term.result %}
+                                    {% for msg in term.result.messages %}
+                                        {% if msg.level == "info" %}
+                                            <li><span class="love">Info: </span><span class="text">{{msg.text}}</span></li>
+                                        {% endif %}
+                                        {% if msg.level == "warn" %}
+                                            <li><span class="love">Warning: </span><span class="text">{{msg.text}}</span></li>
+                                        {% endif %}
+                                        {% if msg.level == "err" %}
+                                            <li><span class="love">Error: </span><span class="text">{{msg.text}}</span></li>
+                                        {% endif %}
+                                    {% endfor %}
+                                {% endif %}
+                                {% if not term.result %}
+                                    {% if term.messages %}
+                                        {% for msg in term.messages %}
+                                            {% if msg.level == "info" %}
+                                                <li><span class="love">Info: </span><span class="text">{{msg.text}}</span></li>
+                                            {% endif %}
+                                            {% if msg.level == "warn" %}
+                                                <li><span class="love">Warning: </span><span class="text">{{msg.text}}</span></li>
+                                            {% endif %}
+                                            {% if msg.level == "err" %}
+                                                <li><span class="love">Error: </span><span class="text">{{msg.text}}</span></li>
+                                            {% endif %}
+                                        {% endfor %}
+                                    {% endif %}
+                                {% endif %}
+
+                            {% endfor %}
+                        {% endfor %}
+
+                        {% if spf_has_messages.spf_messages %}
+                            </ul>
+                        </div>
+                        {% endif %}
+
+                    {% else %}
+                        <p class="valid-record">Error in processing... Try again.</p>
+                    {% endif %}
+
+                    <!--Display SPF Record-->
+
+
                 </div>
 
                 {% if dkim and dkim.status == 'success' %}
                     <div style="margin-bottom: 20px;">
-                        <p class="record-heading">DKIM Keys Found <span class="pine">[{{ dkim.data | length }} keys found]</span></p>
+                        <p class="record-heading">DKIM Record <span class="pine">[{{ dkim.data | length }} keys found]</span></p>
 
                         {% for item in dkim.data %}
+                            <!--Check for any DKIM messages-->
+                            {% set dkim_has_messages = namespace(dkim_messages=false) %}
+                            {% for x in item.record %}
+                                {% if x.messages %}
+                                    {% set dkim_has_messages.dkim_messages=true %}
+                                {% endif %}
+                                {% for tag in x.tags %}
+                                    {% if tag.messages %}
+                                        {% set dkim_has_messages.dkim_messages=true %}
+                                    {% endif %}
+                                {% endfor %}
+                            {% endfor %}
                             <div style="margin-bottom: 12px; padding-left: 1ch;">
                                 <span class="foam">{{ item.selector }}:</span>
-                                <span class="gold">{{ item.rdtype }}</span><br>
+                                <span class="gold">{{ item.rdtype }}
+                                    {% for x in item.record %}
+                                    {% if x.public_key_length %} / {{x.public_key_length}} bit{% endif %}</span>
+                                    {% if x.valid %}<span class="pine"> [VALID]</span>{% else %}<span class="love"> [INVALID]</span>{% endif %}
+
+                                {% endfor %}<br>
 
                                 &nbsp;&nbsp;<span class="iris">└─ path:</span> <span class="subtle">{{ item.query_name }}</span><br>
 
@@ -490,18 +750,89 @@
                                 {% endif %}
 
 
-                                                                <details class="dkim-details">
-                                                                    <summary class="dkim-summary" title="Click to view full key">
-                                                                        &nbsp;&nbsp;<span class="iris">└─ key:</span>   {% for key_string in item.record %}{{ key_string }}{% endfor %}
-                                                                    </summary>
-                                                                    <div class="dkim-full-key">
-                                                                        {% for key_string in item.record %}
-                                                                            {{ key_string }}
-                                                                        {% endfor %}
-                                                                    </div>
-                                                                </details>
+                                <details class="dkim-details">
+                                    <summary class="dkim-summary" title="Click to view full key">
+                                        &nbsp;&nbsp;<span class="iris">└─ key: </span>
+                                        {% for x in item.record %}
+                                            {% for tag in x.tags %}
+                                                {% if tag.key != "p" and tag.valid %}
+                                                    {{tag.key}}={{tag.value}};
+                                                {% elif tag.key != "p" and not tag.valid %}
+                                                    <span class="love">{{tag.key}}={{tag.value}};</span>
+                                                {% elif tag.valid %}
+                                                    {{tag.key}}={{tag.value}}
+                                                {% elif not tag.valid %}
+                                                    <span class="love">{{tag.key}}={{tag.value}}</span>
+                                                {% endif %}
+                                            {% endfor %}
+                                        {% endfor %}
+                                    </summary>
+                                    <div class="dkim-full-key">
+                                        {% for x in item.record %}
+                                            {% for tag in x.tags %}
+                                                {% if tag.key != "p" and tag.valid %}
+                                                    {{tag.key}}={{tag.value}};
+                                                {% elif tag.key != "p" and not tag.valid %}
+                                                    <span class="love">{{tag.key}}={{tag.value}};</span>
+                                                {% elif tag.valid %}
+                                                    {{tag.key}}={{tag.value}}
+                                                {% elif not tag.valid %}
+                                                    <span class="love">{{tag.key}}={{tag.value}}</span>
+                                                {% endif %}
+                                            {% endfor %}
+                                        {% endfor %}
+                                    </div>
+                                </details>
+
                             </div>
+                            <!--Display DKIM messages-->
+                            {% if dkim_has_messages.dkim_messages %}
+                            <div class="dkim-full-key" style="margin-bottom: 10px;">
+                                <ul style="padding-left: 15px;">
+
+
+                                {% for x in item.record %}
+                                    {% if x.messages %}
+                                        {% for msg in x.messages %}
+                                            {% if msg.level == "info" %}
+                                                <li><span class="love">Info: </span><span class="text">{{msg.text}}</span></li>
+                                            {% endif %}
+                                            {% if msg.level == "warn" %}
+                                                <li><span class="love">Warning: </span><span class="text">{{msg.text}}</span></li>
+                                            {% endif %}
+                                            {% if msg.level == "err" %}
+                                                <li><span class="love">Error: </span><span class="text">{{msg.text}}</span></li>
+                                            {% endif %}
+                                        {% endfor %}
+                                    {% endif %}
+                                    {% for tag in x.tags %}
+                                        {% if tag.messages %}
+                                            {% for msg in tag.messages %}
+                                                {% if msg.level == "info" %}
+                                                    <li><span class="love">Info: </span><span class="text">{{msg.text}}</span></li>
+                                                {% endif %}
+                                                {% if msg.level == "warn" %}
+                                                    <li><span class="love">Warning: </span><span class="text">{{msg.text}}</span></li>
+                                                {% endif %}
+                                                {% if msg.level == "err" %}
+                                                    {% if msg.code == "dkim.tag.public_key.invalid" %}
+                                                        <li><span class="love">Error: </span><span class="text">Public key invalid.</span></li>
+                                                    {% else %}
+                                                        <li><span class="love">Error: </span><span class="text">{{msg.text}}</span></li>
+                                                    {% endif %}
+                                                {% endif %}
+                                            {% endfor %}
+                                        {% endif %}
+                                    {% endfor %}
+                                {% endfor %}
+
+
+                                </ul>
+                            </div>
+                            {% endif %}
                         {% endfor %}
+
+
                     </div>
                 {% elif dkim and dkim.status == 'fail' %}
                     <div class="records-body">

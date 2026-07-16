@@ -8,6 +8,7 @@ from dmarcian_client import AsyncDmarcianClient
 from fastapi import FastAPI, Request
 from fastapi.templating import Jinja2Templates
 
+
 logging.basicConfig(
     stream=sys.stdout, level=logging.INFO, format="%(levelname)s:     %(message)s"
 )
@@ -20,7 +21,7 @@ async def lifespan(app: FastAPI):
 
     global dmarcian_api 
 
-    dmarcian_api = AsyncDmarcianClient() #aosid asdjhsa
+    dmarcian_api = AsyncDmarcianClient() 
     logger.info("Dmarcian Async Client started.")
     yield
 
@@ -43,8 +44,16 @@ async def home(request: Request, domain: str | None = None):
 
         dmarc_data, spf_data = await dmarcian_api.run_all(domain)
         dkim_data = await dkim.run_dkim_query(domain)
-        query_data = await query.query_records(domain)
+        query_data = await query.query_records(domain)        
+        dkim_inspector_data = await dmarcian_api.dkim_inspector(dkim_data.data, domain)
 
+    for item in dkim_inspector_data:  
+        for dkim_record in dkim_data.data:
+            if item.get("selector") == dkim_record.get("selector"):
+                dkim_record["messages"] = item["messages"]
+                dkim_record["record"] = item["records"]
+            
+    logging.info(dkim_data)
     return templates.TemplateResponse(
         request=request,
         name="index.html",
