@@ -1,0 +1,178 @@
+<!--Display SPF Title-->
+{% if spf %}
+<div style="margin-bottom: 20px;">
+    <p class="record-heading">SPF Record
+    {% if spf.valid %}
+        <span class="record-label-valid"> [VALID]</span>
+    {% elif not spf.valid %}
+        {% if spf.messages %}
+            {% for msg in spf.messages %}
+                {% if msg.code == "spf.no_records" %}
+                    <!--do nothing-->
+                {% else %}
+                    <span class="record-label-invalid"> [INVALID]</span>
+                {% endif %}
+            {% endfor %}
+        {% else %}
+            <span class="record-label-invalid"> [INVALID]</span>
+        {% endif %}
+    {% endif %}
+    {% if spf.records %}
+        {% if spf.query_count == 1 %}
+            <span class="foam" style="font-size: 1rem;">Lookups: </span><span class="gold" style="font-size: 1rem;">{{ spf.query_count}}</span>
+        {% else %}
+        <span class="foam" style="font-size: 1rem;">Lookups: </span><span class="gold" style="font-size: 1rem;">{{ spf.query_count}}</span>
+        {% endif %}
+        <span class="foam" style="font-size: 1rem;">IP's: </span><span class="gold" style="font-size: 1rem;">{{ spf.query_count}}</span><span class="gold" style="font-size: 1rem;">{{ spf.pass_ip4_count}}</span></p>
+    {% else %}
+    </p>
+    {% endif %}
+
+
+
+    {% if spf.records %}
+        {% if spf.valid %}
+            {% for record in spf.records %}
+                <p>{{ record.txt }}</p>
+            {% endfor %}
+        {% elif not spf.valid %}
+
+            {% for record in spf.records %}
+
+                    <p>v=spf1
+                    {% for term in record.terms %}
+                        {% if term.valid %}
+                            <p>{{ term.value }}</p>
+                        {% else %}
+                            {% if term.result %}
+                                <span class="invalid-record error-tooltip"
+                                    data-error="{% for msg in term.result.messages %}{{ msg.text }} {% endfor %}">
+                                    {{ term.value }}
+                                </span>
+                            {% else %}
+                                {% if term.messages %}
+                                <span class="invalid-record error-tooltip"
+                                    data-error="{% for msg in term.messages %}{{ msg.text }} {% endfor %}">
+                                    {{ term.value }}
+                                </span>
+                                {% endif %}
+                            {% endif %}
+                        {% endif %}
+                    {% endfor %}
+                    </p>
+
+            {% endfor %}
+        {% endif %}
+
+    {% else %}
+
+            <p><span class="invalid-record">None</span></p>
+    {% endif %}
+
+    <!--Display SPF Messages if any messages found-->
+    {% set spf_has_messages = namespace(spf_messages=false) %}
+
+    {% if spf.messages %}
+        {% set spf_has_messages.spf_messages = true %}
+    {% endif %}
+
+    {% for record in spf.records %}
+        {% if record.messages %}
+            {% set spf_has_messages.spf_messages = true %}
+        {% endif %}
+
+        {% for term in record.terms %}
+            {% if term.messages %}
+                {% set spf_has_messages.spf_messages = true %}
+            {% endif %}
+            {% if 'result' in term %}
+                {% if term.result.messages %}
+                    {% set spf_has_messages.spf_messages = true %}
+
+                {% endif %}
+            {% endif %}
+        {% endfor %}
+    {% endfor %}
+
+    {% if spf_has_messages.spf_messages %}
+    <div class="dkim-full-key">
+        <ul style="padding-left: 15px;">
+    {% endif %}
+
+    {% if spf.messages %}
+        {% for msg in spf.messages %}
+            {% if msg.level == "info" %}
+                <li><span class="love">Info: </span><span class="text">{{msg.text}}</span></li>
+            {% endif %}
+            {% if msg.level == "warn" %}
+                <li><span class="love">Warning: </span><span class="text">{{msg.text}}</span></li>
+            {% endif %}
+            {% if msg.level == "err" %}
+                <li><span class="love">Error: </span><span class="text">{{msg.text}}</span></li>
+            {% endif %}
+        {% endfor %}
+    {% endif %}
+
+    {% for record in spf.records %}
+        {% if record.messages %}
+            {% if record.messages.level == "info" %}
+                <li><span class="love">Info: </span>{{msg.text}}</li>
+            {% endif %}
+            {% if record.messages.level == "warn" %}
+                <li><span class="love">Warning: </span>{{msg.text}}</li>
+            {% endif %}
+            {% if record.messages.level == "err" %}
+                <li><span class="love">Error: </span>{{msg.text}}</li>
+            {% endif %}
+
+        {% endif %}
+        {% for term in record.terms %}
+
+            {% if term.result %}
+                {% for msg in term.result.messages %}
+                    {% if msg.level == "info" %}
+                        <li><span class="love">Info: </span>{{msg.text}}</li>
+                    {% endif %}
+                    {% if msg.level == "warn" %}
+                        <li><span class="love">Warning: </span>{{msg.text}}</li>
+                    {% endif %}
+                    {% if msg.level == "err" %}
+                        <li><span class="love">Error: </span>{{msg.text}}</li>
+                    {% endif %}
+                {% endfor %}
+            {% endif %}
+            {% if not term.result %}
+                {% if term.messages %}
+                    {% for msg in term.messages %}
+                        {% if msg.level == "info" %}
+                            <li><span class="love">Info: </span>{{msg.text}}</li>
+                        {% endif %}
+                        {% if msg.level == "warn" %}
+                            <li><span class="love">Warning: </span>{{msg.text}}</li>
+                        {% endif %}
+                        {% if msg.level == "err" %}
+                            <li><span class="love">Error: </span>{{msg.text}}</li>
+                        {% endif %}
+                    {% endfor %}
+                {% endif %}
+            {% endif %}
+
+        {% endfor %}
+    {% endfor %}
+
+    {% if spf_has_messages.spf_messages %}
+        </ul>
+    </div>
+    {% endif %}
+
+{% elif not spf and domain %}
+<div style="margin-bottom: 20px;">
+    <p class="record-heading">SPF Record</p>
+    <p class="valid-record">Error in processing... Try again.</p>
+
+{% endif %}
+
+<!--Display SPF Record-->
+
+
+</div>

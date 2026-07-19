@@ -1,0 +1,195 @@
+{% if dmarc %}
+<div class="record-body">
+    <p class="record-heading">DMARC Record
+    <!--Display DMARC Title if valid-->
+    {% if dmarc.valid %}
+        <span class="record-label-valid"> [VALID]</span>
+        {% for record in dmarc.records %}
+            {% if "dmarcian" in record.txt %}
+            <span class="record-label-valid">Reporting to dmarcian ✔ </span>
+            {% endif %}
+        {% endfor %}
+    <!--Display DMARC Title if NOT valid-->
+    {% elif not dmarc.valid %}
+        {% if dmarc.messages %}
+            {% for msg in dmarc.messages %}
+                {% if msg.code == "dmarc.error.no.record.published" %}
+                <!--do nothing-->
+                {% else %}
+                    <span class="record-label-invalid"> [INVALID]</span>
+                {% endif %}
+            {% endfor %}
+
+        {% else %}
+            <span class="record-label-invalid"> [INVALID]</span>
+        {% endif %}
+    {% endif %}
+    </p>
+
+    <!--Display DMARC record-->
+    {% if dmarc.records %}
+        <!--Valid DMARC record-->
+        {% if dmarc.valid %}
+            {% for record in dmarc.records %}
+                <p>{{ record.txt }}</p>
+            {% endfor %}
+        <!--Invalid DMARC record-->
+        {% elif not dmarc.valid %}
+            <!--Setting varible if multiple DMARC records found-->
+            {% set multiple = namespace(has_multiple=false) %}
+                {% if dmarc.messages %}
+                    {% for msg in dmarc.messages %}
+                        {% if msg.code == "dmarc.multiple_records" %}
+                            {% set multiple.has_multiple = true %}
+                        {% endif %}
+                    {% endfor %}
+                {% endif %}
+
+            {% for record in dmarc.records %}
+                <p>
+                <!--Multiple DMARC records must be shown in all red-->
+                {% if multiple.has_multiple %}
+                        {% for tag in record.tags %}
+                            {% if tag.valid %}
+                            <span class="invalid-record">{{ tag.key }}={{ tag.value }};</span>
+                            {% else %}
+                                <span class="invalid-record error-tooltip"
+                                    data-error="{% for msg in tag.messages %}{{ msg.text }} {% endfor %}">
+                                    {{ tag.key }}={{ tag.value }}
+                                </span>
+                            {% endif %}
+                        {% endfor %}
+                </p>
+                {% else %}
+                    <!--Show invalid DMARC record with red tag highlighting-->
+                    {% for tag in record.tags %}
+                        {% if tag.valid %}
+                            {{ tag.key }}={{ tag.value }};</span>
+                        {% else %}
+                            <span class="invalid-record error-tooltip"
+                                data-error="{% for msg in tag.messages %}{{ msg.text }} {% endfor %}">
+                                {{ tag.key }}={{ tag.value }}
+                            </span>
+                        {% endif %}
+                    {% endfor %}
+                </p>
+                {% endif %}
+
+            {% endfor %}
+        {% endif %}
+    <!--No DMARC record found, but there is an inherited record-->
+    {% else %}
+        {% if dmarc.messages %}
+            {% for msg in dmarc.messages %}
+                {% if msg.code == "dmarc.parent.domain.policy.reject" %}
+                    <p>p=reject(org)</p>
+                {% elif msg.code == "dmarc.parent.domain.policy.quarantine" %}
+                    <p>p=quarantine(org)</p>
+                {% elif msg.code == "dmarc.parent.domain.policy.none" %}
+                    <p>p=none(org)</p>
+                {% else %}
+                    <p class="invalid-record">None</p>
+                {% endif %}
+            {% endfor %}
+        {% endif %}
+    {% endif %}
+
+    <!--Set a variable to see if there are any messages to display-->
+    {% set ns = namespace(has_messages=false) %}
+
+    {% if dmarc.messages %}
+        {% set ns.has_messages = true %}
+    {% endif %}
+
+    {% for record in dmarc.records %}
+        {% if record.messages %}
+            {% set ns.has_messages = true %}
+        {% endif %}
+        {% for tag in record.tags %}
+            {% if tag.messages %}
+                {% for msg in tag.messages %}
+                    {% if msg.code == "dmarc.tag.p.consider_upgrading" %}
+                    <!--do nothing-->
+                    {% else %}
+                        {% set ns.has_messages = true %}
+                    {% endif %}
+                {% endfor %}
+            {% endif %}
+        {% endfor %}
+    {% endfor %}
+
+    <!--Display Warning and Info messages-->
+    {% if ns.has_messages %}
+    <div class="dkim-full-key">
+        <ul style="padding-left: 15px;">
+    {% endif %}
+
+    <!--Display messages at the root level-->
+    {% if dmarc.messages %}
+
+        {% for msg in dmarc.messages %}
+
+            {% if msg.level == "info" %}
+                <li><span class="love">Info: </span>{{msg.text}}</li>
+            {% endif %}
+            {% if msg.level == "warn" %}
+                <li><span class="love">Warning: </span>{{msg.text}}</li>
+            {% endif %}
+            {% if msg.level == "err" %}
+                <li><span class="love">Error: </span>{{msg.text}}</li>
+            {% endif %}
+        {% endfor %}
+    {% endif %}
+
+    <!--Display messages at the record level-->
+    {% for record in dmarc.records %}
+
+        {% if record.messages %}
+            {% for msg in record.messages %}
+                {% if msg.level == "info" %}
+                    <li><span class="love">Info: </span>{{msg.text}}</li>
+                {% endif %}
+                {% if msg.level == "warn" %}
+                    <li><span class="love">Warning: </span>{{msg.text}}</li>
+                {% endif %}
+                {% if msg.level == "err" %}
+                    <li><span class="love">Error: </span>{{msg.text}}</li>
+                {% endif %}
+            {% endfor %}
+        {% endif %}
+
+        <!--Display messages at the tag level-->
+        {% for tag in record.tags %}
+            {% if tag.messages %}
+                {% for msg in tag.messages %}
+                    {% if msg.level == "info" %}
+                        <li><span class="love">Info: </span>{{msg.text}}</li>
+                    {% endif %}
+                    {% if msg.level == "warn" %}
+                        {% if msg.code == "dmarc.tag.p.consider_upgrading" %}
+                            <!--do nothing-->
+                        {% else %}
+                            <li><span class="love">Warning: </span>{{msg.text}}</li>
+                        {% endif %}
+                    {% endif %}
+                    {% if msg.level == "err" %}
+                        <li><span class="love">Error: </span>{{msg.text}}</li>
+                    {% endif %}
+                {% endfor %}
+            {% endif %}
+        {% endfor %}
+
+    {% endfor %}
+
+    {% if ns.has_messages %}
+        </ul>
+    </div>
+    {% endif %}
+{% elif not dmarc and domain %}
+    <div class="record-body">
+        <p class="record-heading">DMARC Record</p>
+        <p class="valid-record">Error in processing... Try again.</p>
+{% endif %}
+
+</div>
+

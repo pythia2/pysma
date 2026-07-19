@@ -1,0 +1,122 @@
+{% if dkim and dkim.status == 'success' %}
+    <div class="record-body">
+        <p class="record-heading">DKIM Record <span class="pine">[{{ dkim.data | length }} keys found]</span></p>
+
+        {% for item in dkim.data %}
+            <!--Check for any DKIM messages-->
+            {% set dkim_has_messages = namespace(dkim_messages=false) %}
+            {% for x in item.record %}
+                {% if x.messages %}
+                    {% set dkim_has_messages.dkim_messages=true %}
+                {% endif %}
+                {% for tag in x.tags %}
+                    {% if tag.messages %}
+                        {% set dkim_has_messages.dkim_messages=true %}
+                    {% endif %}
+                {% endfor %}
+            {% endfor %}
+            <div style="margin-bottom: 12px; padding-left: 1ch;">
+                <span class="muted">{{ item.selector }}:</span>
+                <span class="gold">{{ item.rdtype }}
+                    {% for x in item.record %}
+                    {% if x.public_key_length %} / {{x.public_key_length}} bit{% endif %}</span>
+                    {% if x.valid %}<span class="pine"> [VALID]</span>{% else %}<span class="love"> [INVALID]</span>{% endif %}
+
+                {% endfor %}<br>
+
+                &nbsp;&nbsp;<span class="muted">└─ path:</span> <span class="subtle">{{ item.query_name }}</span><br>
+
+                {% if item.rdtype == "CNAME" %}
+                    &nbsp;&nbsp;<span class="muted">└─ target:</span> <span class="subtle">{{ item.canonical_name }}</span><br>
+                {% endif %}
+
+
+                <details class="dkim-details">
+                    <summary class="dkim-summary" title="Click to view full key">
+                        &nbsp;&nbsp;<span class="muted">└─ key: </span>
+                        {% for x in item.record %}
+                            {% for tag in x.tags %}
+                                {% if tag.key != "p" and tag.valid %}
+                                    {{tag.key}}={{tag.value}};
+                                {% elif tag.key != "p" and not tag.valid %}
+                                    <span class="love">{{tag.key}}={{tag.value}};</span>
+                                {% elif tag.valid %}
+                                    {{tag.key}}={{tag.value}}
+                                {% elif not tag.valid %}
+                                    <span class="love">{{tag.key}}={{tag.value}}</span>
+                                {% endif %}
+                            {% endfor %}
+                        {% endfor %}
+                    </summary>
+                    <div class="dkim-full-key">
+                        {% for x in item.record %}
+                            {% for tag in x.tags %}
+                                {% if tag.key != "p" and tag.valid %}
+                                    {{tag.key}}={{tag.value}};
+                                {% elif tag.key != "p" and not tag.valid %}
+                                    <span class="love">{{tag.key}}={{tag.value}};</span>
+                                {% elif tag.valid %}
+                                    {{tag.key}}={{tag.value}}
+                                {% elif not tag.valid %}
+                                    <span class="love">{{tag.key}}={{tag.value}}</span>
+                                {% endif %}
+                            {% endfor %}
+                        {% endfor %}
+                    </div>
+                </details>
+
+            </div>
+            <!--Display DKIM messages-->
+            {% if dkim_has_messages.dkim_messages %}
+            <div class="dkim-full-key" style="margin-bottom: 10px;">
+                <ul style="padding-left: 15px;">
+
+
+                {% for x in item.record %}
+                    {% if x.messages %}
+                        {% for msg in x.messages %}
+                            {% if msg.level == "info" %}
+                                <li><span class="love">Info: </span>{{msg.text}}</li>
+                            {% endif %}
+                            {% if msg.level == "warn" %}
+                                <li><span class="love">Warning: </span>{{msg.text}}</li>
+                            {% endif %}
+                            {% if msg.level == "err" %}
+                                <li><span class="love">Error: </span>{{msg.text}}</li>
+                            {% endif %}
+                        {% endfor %}
+                    {% endif %}
+                    {% for tag in x.tags %}
+                        {% if tag.messages %}
+                            {% for msg in tag.messages %}
+                                {% if msg.level == "info" %}
+                                    <li><span class="love">Info: </span>{{msg.text}}</li>
+                                {% endif %}
+                                {% if msg.level == "warn" %}
+                                    <li><span class="love">Warning: </span>{{msg.text}}</li>
+                                {% endif %}
+                                {% if msg.level == "err" %}
+                                    {% if msg.code == "dkim.tag.public_key.invalid" %}
+                                        <li><span class="love">Error: </span>Public key invalid.</li>
+                                    {% else %}
+                                        <li><span class="love">Error: </span>{{msg.text}}</li>
+                                    {% endif %}
+                                {% endif %}
+                            {% endfor %}
+                        {% endif %}
+                    {% endfor %}
+                {% endfor %}
+
+
+                </ul>
+            </div>
+            {% endif %}
+        {% endfor %}
+
+
+    </div>
+{% elif dkim and dkim.status == 'fail' %}
+    <div class="records-body">
+        <span class="status-error">✖ DKIM Lookup Failed (Code: {{ dkim.code }})</span>
+    </div>
+{% endif %}

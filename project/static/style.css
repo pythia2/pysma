@@ -1,0 +1,322 @@
+/* 1. Official Rosé Pine Color Palette */
+:root {
+    --base: #0f0f0f;
+    --surface: #1a1a1a;
+    --overlay: #212121;
+    --muted: #888888;
+    --subtle: #9c9c9c;
+    --text: #c1c1c1;
+    --love: #986967;
+    --gold: #BF956A;
+    --rose: #d39c9b;
+    --pine: #506d6e;
+    --foam: #888888;
+    --iris: #888888;
+    --hl-med: #333333;
+    --hl-med2: #525252;
+    
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background-color: var(--base);
+    color: var(--text);
+    font-family: 'JetBrains Mono', monospace;
+    font-variant-ligatures: contextual;
+    display: flex;
+    justify-content: center;
+    align-items: top;
+    min-height: 100vh;
+    padding: 30px 0px 40px 0px;
+}
+
+.terminal {
+    background-color: var(--base);
+    width: 100%;
+    max-width: 1100px;
+    border-radius: 8px;
+    border: 1px solid var(--hl-med);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+    overflow: hidden;
+}
+
+.terminal-header {
+    background-color: var(--surface);
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    border-bottom: 1px solid var(--hl-med);
+}
+
+.traffic-lights {
+    display: flex;
+    gap: 8px;
+    margin-right: 20px;
+}
+
+.light {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+}
+
+.light-red { background-color: var(--love); }
+.light-yellow { background-color: var(--gold); }
+.light-green { background-color: var(--pine); }
+
+.header-title {
+    color: var(--muted);
+    font-size: 0.85rem;
+    user-select: none;
+}
+
+/* 5. Terminal Body & Code */
+.terminal-body {
+    padding: 24px;
+    font-size: 0.95rem;
+    line-height: 1.6;
+    overflow-x: auto; /* Adds scrollbar if data gets too wide */
+}
+
+.records-body {
+    padding: 24px;
+    font-size: 0.95rem;
+    line-height: 1.6;
+    font-size: 1rem;
+    word-wrap: break-word;
+    word-break: break-all;
+}
+
+.form-div {
+    margin-bottom: 20px;
+    display: flex;
+    justify-content: center;
+}
+
+.record-body {
+    margin-bottom: 20px;
+}
+
+.prompt { color: var(--rose); font-weight: bold; }
+.path { color: var(--iris); }
+.command { color: var(--text); }
+
+/* 6. Syntax Highlighting Classes for your Jinja2 Data */
+.record-type { color: var(--iris); font-weight: bold; }
+
+
+.record-heading {
+    color: var(--rose);
+    font-size: 1.2rem
+}
+
+.record-domain {
+    color: var(--rose);
+    font-size: 1.4rem;
+}
+
+.pine { color: var(--pine); }
+.rose { color: var(--rose); }
+.gold { color: var(--gold); }
+.iris { color: var(--iris); }
+.muted { color: var(--muted); }
+.foam { color: var(--foam); }
+.text { color: var(--text); }
+.love { color: var(--love); }
+.subtle { color: var(--subtle); }
+
+.record-label-valid { color: var(--pine); }
+.record-label-invalid { color: var(--love); }
+.invalid-record { color: var(--love); }
+.valid-record { color: var(--text); }
+
+
+
+/* A pre-formatted block for raw JSON payloads if needed */
+pre {
+    background-color: var(--overlay);
+    padding: 16px;
+    border-radius: 6px;
+    margin-top: 16px;
+    color: var(--text);
+    border: 1px solid var(--hl-med2);
+}
+/* --- Form & Input Styling --- */
+.query-form {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap; /* Keeps it clean on smaller screens */
+    margin-bottom: 24px;
+    gap: 8px;
+}
+
+.command-prefix {
+    color: var(--text);
+}
+
+.domain-input {
+    font-size: 1.1rem;
+    background: transparent;
+    border: 1px solid var(--pine);
+    /*border-bottom: 1px dashed var(--muted);*/
+    color: var(--gold); /* Typed text appears in the Gold theme color */
+    font-family: inherit;
+    padding: 6px 6px;
+    width: 250px;
+    outline: none;
+    transition: all 0.2s ease;
+    border-radius: 5px;
+}
+
+.ddomain-input:focus {
+    border-bottom: 1px solid var(--iris); /* Changes to purple when clicked */
+    background-color: var(--overlay);
+    border-radius: 2px;
+}
+
+.domain-input::placeholder {
+    color: var(--muted);
+    opacity: 0.4;
+}
+
+.submit-btn {
+    background-color: var(--pine);
+    color: var(--base);
+    border: 1px solid var(--pine);
+    padding: 6px 12px;
+    border-radius: 4px;
+    font-family: inherit;
+    font-weight: bold;
+    font-size: 1.1rem;
+    cursor: pointer;
+    transition: transform 0.1s, opacity 0.2s;
+}
+
+.submit-btn:hover {
+    opacity: 0.85;
+}
+
+.submit-btn:active {
+    transform: scale(0.95); /* Satisfying little click effect */
+}
+
+/* 1. Style the text that triggers the popup */
+.error-tooltip {
+    position: relative;
+    cursor: help; /* Changes cursor to a question mark */
+    /* text-decoration: underline; */
+    text-decoration-style: dotted;
+    text-decoration-color: var(--love); /* Red dotted underline */
+}
+
+/* 2. Build the hidden popup box */
+.error-tooltip::after {
+    content: attr(data-error); /* Pulls the text directly from your Jinja2 HTML */
+    position: absolute;
+    bottom: 130%; /* Positions it just above the text */
+    left: 50%;
+    transform: translateX(-50%);
+
+    /* Rosé Pine Styling */
+    background-color: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--love);
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 1rem;
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.5);
+    z-index: 100;
+
+    /* Make sure long Dmarcian error messages don't break the layout */
+    width: max-content;
+    max-width: 500px;
+    white-space: normal;
+    line-height: 1.4;
+
+    /* Hide it by default with a smooth transition */
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+/* 3. Reveal the popup when hovered */
+.error-tooltip:hover::after {
+    opacity: 1;
+    visibility: visible;
+    transform: translateX(-50%) translateY(-5px); /* Gives it a tiny upward 'pop' animation */
+}
+/* Pull the entire word and its popup to the front when hovered */
+/* --- DKIM Key Dropdown Styling --- */
+.dkim-details {
+    display: inline-block;
+    width: calc(100% - 10px);  /*- 90px*/
+    vertical-align: bottom;
+}
+
+.dkim-summary {
+    cursor: pointer;
+    list-style: none; /* Hides default browser arrow */
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: color 0.2s ease;
+    outline: none;
+}
+
+.dkim-summary::-webkit-details-marker {
+    display: none; /* Hides default browser arrow in Safari */
+}
+
+.dkim-summary:hover {
+    color: var(--rose); /* Highlights pink when hovered */
+}
+
+/* Custom Dropdown Arrows */
+.dkim-summary::after {
+    content: ' ▼';
+    color: var(--muted);
+    font-size: 0.7rem;
+    padding-left: 6px;
+    vertical-align: middle;
+}
+
+.dkim-details[open] .dkim-summary::after {
+    content: ' ▲';
+}
+
+/* The Expanded Card */
+.dkim-full-key {
+    margin-top: 10px;
+    padding: 12px;
+    background-color: var(--base);
+    border: 1px dashed var(--hl-med2);
+    border-radius: 6px;
+    word-break: break-all;
+    font-size: 0.85rem;
+    color: var(--text);
+    line-height: 1.5;
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.2); /* Gives it a subtle indented terminal feel */
+}
+.grid-container {
+  display: grid;
+  /* This creates two equal-width columns */
+  grid-template-columns: 1fr 1fr;
+  /* This adds spacing between your boxes */
+  gap: 0px;
+}
+
+.grid-item {
+  /*background-color: var(--overlay);*/
+  /*padding: 0px,24px,0px,24px;*/
+  /*border: 1px solid #ddd;*/
+  margin-bottom: 20px;
+  padding-left: 10px;
+  padding-right: 10px;
+  /*border-radius: 8px;*/
+}
