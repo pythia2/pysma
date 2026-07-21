@@ -163,7 +163,10 @@
             {% if tag.messages %}
                 {% for msg in tag.messages %}
                     {% if msg.level == "info" %}
-                        <li><span class="love">Info: </span>{{msg.text}}</li>
+                        {% if msg.code == "dmarc.tag.ruf.missing_account_token" %}
+                        {% else %}
+                            <li><span class="love">Info: </span>{{msg.text}}</li>
+                        {% endif %}
                     {% endif %}
                     {% if msg.level == "warn" %}
                         {% if msg.code == "dmarc.tag.p.consider_upgrading" %}
