@@ -1,9 +1,9 @@
 {% if other %}
 {% for record_type, record_list in other.items() %}
     {% if record_type != 'domain' %}
-        <div style="margin-bottom: 20px;">
+        <div class="record-body">
             <p class="record-heading">{{record_type}}</p>
-            <p>
+
                 {% for record in record_list %}
                     {% if not record %}
                         <span class="record-label-invalid">{{record}}</span><br>
@@ -11,7 +11,7 @@
                         {{record}}<br>
                     {% endif %}
                 {% endfor %}
-            </p>
+
         </div>
     {% endif %}
 {% endfor %}

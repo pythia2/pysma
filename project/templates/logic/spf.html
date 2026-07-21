@@ -1,6 +1,6 @@
 <!--Display SPF Title-->
 {% if spf %}
-<div style="margin-bottom: 20px;">
+<div class="record-body" style="margin-bottom: 20px;">
     <p class="record-heading">SPF Record
     {% if spf.valid %}
         <span class="record-label-valid"> [VALID]</span>
@@ -95,7 +95,7 @@
     {% endfor %}
 
     {% if spf_has_messages.spf_messages %}
-    <div class="dkim-full-key">
+    <div class="dkim-full-key warning-group">
         <ul style="padding-left: 15px;">
     {% endif %}
 

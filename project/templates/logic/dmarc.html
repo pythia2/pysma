@@ -1,6 +1,6 @@
 {% if dmarc %}
 <div class="record-body">
-    <p class="record-heading">DMARC Record
+    <div class="record-heading">DMARC Record
     <!--Display DMARC Title if valid-->
     {% if dmarc.valid %}
         <span class="record-label-valid"> [VALID]</span>
@@ -24,14 +24,14 @@
             <span class="record-label-invalid"> [INVALID]</span>
         {% endif %}
     {% endif %}
-    </p>
+    </div>
 
     <!--Display DMARC record-->
     {% if dmarc.records %}
         <!--Valid DMARC record-->
         {% if dmarc.valid %}
             {% for record in dmarc.records %}
-                <p>{{ record.txt }}</p>
+                <div>{{ record.txt }}</div>
             {% endfor %}
         <!--Invalid DMARC record-->
         {% elif not dmarc.valid %}
@@ -46,7 +46,7 @@
                 {% endif %}
 
             {% for record in dmarc.records %}
-                <p>
+                <div>
                 <!--Multiple DMARC records must be shown in all red-->
                 {% if multiple.has_multiple %}
                         {% for tag in record.tags %}
@@ -59,7 +59,7 @@
                                 </span>
                             {% endif %}
                         {% endfor %}
-                </p>
+                </div>
                 {% else %}
                     <!--Show invalid DMARC record with red tag highlighting-->
                     {% for tag in record.tags %}
@@ -72,7 +72,7 @@
                             </span>
                         {% endif %}
                     {% endfor %}
-                </p>
+                    </div>
                 {% endif %}
 
             {% endfor %}
@@ -82,13 +82,13 @@
         {% if dmarc.messages %}
             {% for msg in dmarc.messages %}
                 {% if msg.code == "dmarc.parent.domain.policy.reject" %}
-                    <p>p=reject(org)</p>
+                    <div>p=reject(org)</div>
                 {% elif msg.code == "dmarc.parent.domain.policy.quarantine" %}
-                    <p>p=quarantine(org)</p>
+                    <div>p=quarantine(org)</div>
                 {% elif msg.code == "dmarc.parent.domain.policy.none" %}
-                    <p>p=none(org)</p>
+                    <div>p=none(org)</div>
                 {% else %}
-                    <p class="invalid-record">None</p>
+                    <div class="invalid-record">None</div>
                 {% endif %}
             {% endfor %}
         {% endif %}
@@ -120,7 +120,7 @@
 
     <!--Display Warning and Info messages-->
     {% if ns.has_messages %}
-    <div class="dkim-full-key">
+    <div class="dkim-full-key warning-group">
         <ul style="padding-left: 15px;">
     {% endif %}
 
@@ -192,4 +192,3 @@
 {% endif %}
 
 </div>
-
