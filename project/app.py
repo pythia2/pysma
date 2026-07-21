@@ -41,7 +41,8 @@ async def home(request: Request, domain: str | None = None):
     spf_data = None
     dkim_data = None
     query_data = None
-
+    
+    # TODO this needs its own function
     if domain and dmarcian_api:
 
         dmarc_data, spf_data = await dmarcian_api.run_all(domain)
@@ -56,6 +57,7 @@ async def home(request: Request, domain: str | None = None):
                     dkim_record["record"] = item["records"]
             
         logging.info(dkim_data)
+        
     return templates.TemplateResponse(
         request=request,
         name="index.html",
