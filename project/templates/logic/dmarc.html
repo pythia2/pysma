@@ -110,6 +110,8 @@
                 {% for msg in tag.messages %}
                     {% if msg.code == "dmarc.tag.p.consider_upgrading" %}
                     <!--do nothing-->
+                    {% elif msg.code == "dmarc.tag.ruf.missing_account_token" %}
+                    <!--do nothing-->
                     {% else %}
                         {% set ns.has_messages = true %}
                     {% endif %}
