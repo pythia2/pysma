@@ -42,7 +42,7 @@
                     <p>v=spf1
                     {% for term in record.terms %}
                         {% if term.valid %}
-                            <p>{{ term.value }}</p>
+                            {{ term.value }}
                         {% else %}
                             {% if term.result %}
                                 <span class="invalid-record error-tooltip"
