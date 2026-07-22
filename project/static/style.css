@@ -14,7 +14,7 @@
     --iris: #888888;
     --hl-med: #333333;
     --hl-med2: #525252;
-    
+
 }
 
 * {
@@ -208,7 +208,7 @@ pre {
 /* 1. Style the text that triggers the popup */
 .error-tooltip {
     position: relative;
-    cursor: help; /* Changes cursor to a question mark */
+    cursor: default; /* Changes cursor to a question mark */
     /* text-decoration: underline; */
     text-decoration-style: dotted;
     text-decoration-color: var(--love); /* Red dotted underline */
@@ -216,7 +216,7 @@ pre {
 
 /* 2. Build the hidden popup box */
 .error-tooltip::after {
-    content: attr(data-error); /* Pulls the text directly from your Jinja2 HTML */
+    content: attr(data-error);
     position: absolute;
     bottom: 130%; /* Positions it just above the text */
     left: 50%;
@@ -225,16 +225,16 @@ pre {
     /* Rosé Pine Styling */
     background-color: var(--surface);
     color: var(--text);
-    border: 1px solid var(--love);
+    border: 1px dashed var(--love);
     padding: 8px 12px;
     border-radius: 6px;
-    font-size: 1rem;
+    font-size: .85rem;
     box-shadow: 0 10px 20px rgba(0, 0, 0, 0.5);
     z-index: 100;
 
     /* Make sure long Dmarcian error messages don't break the layout */
     width: max-content;
-    max-width: 500px;
+    max-width: 700px;
     white-space: normal;
     line-height: 1.4;
 
