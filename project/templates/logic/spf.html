@@ -1,4 +1,3 @@
-<!--Display SPF Title-->
 {% if spf %}
 <div class="record-body" style="margin-bottom: 20px;">
     <p class="record-heading">SPF Record
@@ -8,7 +7,7 @@
         {% if spf.messages %}
             {% for msg in spf.messages %}
                 {% if msg.code == "spf.no_records" %}
-                    <!--do nothing-->
+
                 {% else %}
                     <span class="record-label-invalid"> [INVALID]</span>
                 {% endif %}
@@ -69,7 +68,7 @@
             <p><span class="invalid-record">None</span></p>
     {% endif %}
 
-    <!--Display SPF Messages if any messages found-->
+
     {% set spf_has_messages = namespace(spf_messages=false) %}
 
     {% if spf.messages %}
@@ -171,8 +170,4 @@
     <p class="valid-record">Error in processing... Try again.</p>
 
 {% endif %}
-
-<!--Display SPF Record-->
-
-
 </div>

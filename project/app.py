@@ -42,7 +42,7 @@ async def home(request: Request, domain: str | None = None):
     dkim_data = None
     query_data = None
     
-    # TODO this needs its own function
+    
     if domain and dmarcian_api:
 
         dmarc_data, spf_data = await dmarcian_api.run_all(domain)
@@ -50,13 +50,12 @@ async def home(request: Request, domain: str | None = None):
         query_data = await query.query_records(domain)        
         dkim_inspector_data = await dmarcian_api.dkim_inspector(dkim_data.data, domain)
 
+        # TODO this needs its own function
         for item in dkim_inspector_data:  
             for dkim_record in dkim_data.data:
                 if item.get("selector") == dkim_record.get("selector"):
                     dkim_record["messages"] = item["messages"]
                     dkim_record["record"] = item["records"]
-            
-        logging.info(dkim_data)
         
     return templates.TemplateResponse(
         request=request,
