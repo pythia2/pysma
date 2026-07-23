@@ -44,13 +44,12 @@ async def home(request: Request, domain: str | None = None):
     
     
     if domain and dmarcian_api:
-
-        dmarc_data, spf_data = await dmarcian_api.run_all(domain)
+        """TODO need to strip domain"""
         dkim_data = await dkim.run_dkim_query(domain)
+        dmarc_data, spf_data, dkim_inspector_data, tls_rpt, mta_sts, tls_policy, bimi = await dmarcian_api.run_all1(domain, dkim_data.data)
         query_data = await query.query_records(domain)        
-        dkim_inspector_data = await dmarcian_api.dkim_inspector(dkim_data.data, domain)
 
-        # TODO this needs its own function
+        """ TODO this needs its own function"""
         for item in dkim_inspector_data:  
             for dkim_record in dkim_data.data:
                 if item.get("selector") == dkim_record.get("selector"):
