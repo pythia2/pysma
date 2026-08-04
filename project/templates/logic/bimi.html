@@ -1,0 +1,116 @@
+{%- set bimi_has_messages = namespace(bimi_messages=false) -%}
+
+{%- if bimi.messages -%}
+    {%- for msg in bimi.messages -%}
+        {%- if msg.code == "bimi.error.no.record.published" -%}
+            {#- do nothing -#}
+        {%- else -%}
+            {%- set bimi_has_messages.bimi_messages = true -%}
+        {%- endif -%}
+    {%- endfor -%}
+{%- endif -%}
+
+{%- for record in bimi.records -%}
+    {%- if record.messages -%}
+        {%- set bimi_has_messages.bimi_messages = true -%}
+    {%- endif -%}
+
+    {%- for tag in record.tags -%}
+        {%- if tag.messages -%}
+            {%- set bimi_has_messages.bimi_messages = true -%}
+        {%- endif -%}
+    {%- endfor -%}
+{%- endfor -%}
+
+{%- if bimi -%}
+    <div class="record-body" style="margin-bottom: 20px;">
+        <div class="record-heading">BIMI Record
+    {%- if bimi.valid -%}
+        <span class="record-label-valid"> [VALID]</span></div>
+        {%- for record in bimi.records -%}
+            {{record.txt}}
+        {%- endfor -%}
+    {%- else -%}
+        {%- if not bimi.records and bimi.messages -%}
+            {%- for msg in bimi.messages -%}
+                {%- if msg.code == "bimi.error.no.record.published" -%}
+                    </div>
+                    <span class="invalid-record">None</span>
+                {%- endif -%}
+            {%- endfor -%}
+        {%- else -%}
+            <span class="record-label-invalid"> [INVALID]</span></div>
+            {%- for record in bimi.records -%}
+                {%- for tag in record.tags -%}
+                    {%- if tag.valid -%}
+                        <span>{{ tag.key }}={{ tag.value }}; </span>
+                    {%- elif not tag.valid -%}
+                        <span class="invalid-record">{{ tag.key }}={{ tag.value }};</span>
+                    {%- endif -%}
+                {%- endfor -%}
+            {%- endfor -%}
+        {%- endif -%}
+    {%- endif -%}
+
+    {%- if bimi_has_messages.bimi_messages -%}
+        <div class="dkim-full-key warning-group">
+            <ul style="padding-left: 15px;">
+    {%- endif -%}
+
+    {%- if bimi_has_messages.bimi_messages -%}
+        {%- if bimi.messages -%}
+            {%- for msg in bimi.messages -%}
+                {%- if msg.level == "info" -%}
+                    <li><span class="love">Info: </span><span class="text">{{msg.text}}</span></li>
+                {%- endif -%}
+                {%- if msg.level == "warn" -%}
+                    <li><span class="love">Warning: </span><span class="text">{{msg.text}}</span></li>
+                {%- endif -%}
+                {%- if msg.level == "err" -%}
+                    <li><span class="love">Error: </span><span class="text">{{msg.text}}</span></li>
+                {%- endif -%}
+            {%- endfor -%}
+        {%- endif -%}
+
+        {%- for record in bimi.records -%}
+            {%- if record.messages -%}
+                {%- for msg in record.messages -%}
+                    {%- if msg.level == "info" -%}
+                        <li><span class="love">Info: </span>{{msg.text}}</li>
+                    {%- endif -%}
+                    {%- if msg.level == "warn" -%}
+                        <li><span class="love">Warning: </span>{{msg.text}}</li>
+                    {%- endif -%}
+                    {%- if msg.level == "err" -%}
+                        <li><span class="love">Error: </span>{{msg.text}}</li>
+                    {%- endif -%}
+                {%- endfor -%}
+            {%- endif -%}
+
+            {%- for tag in record.tags -%}
+                {%- if tag.messages -%}
+                    {%- for msg in tag.messages -%}
+                        {%- if msg.level == "info" -%}
+                                <li><span class="love">Info: </span>{{msg.text}}</li>
+                        {%- endif -%}
+                        {%- if msg.level == "warn" -%}
+                            <li><span class="love">Warning: </span>{{msg.text}}</li>
+                        {%- endif -%}
+                        {%- if msg.level == "err" -%}
+                            <li><span class="love">Error: </span>{{msg.text}}</li>
+                        {%- endif -%}
+                    {%- endfor -%}
+                {%- endif -%}
+            {%- endfor -%}
+        {%- endfor -%}
+    {%- endif -%}
+
+    {%- if bimi_has_messages.bimi_messages -%}
+            </ul>
+        </div>
+    {%- endif -%}
+
+{%- else -%}
+
+{%- endif -%}
+</div>

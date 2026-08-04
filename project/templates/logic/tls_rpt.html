@@ -1,0 +1,110 @@
+{%- set tlsrpt_has_messages = namespace(tlsrpt_messages=false) -%}
+
+{%- if tlsrpt.messages -%}
+    {%- set tlsrpt_has_messages.tlsrpt_messages = true -%}
+{%- endif -%}
+
+{%- for record in tlsrpt.records -%}
+    {%- if record.messages -%}
+        {%- set tlsrpt_has_messages.tlsrpt_messages = true -%}
+    {%- endif -%}
+
+    {%- for tag in record.tags -%}
+        {%- if tag.messages -%}
+            {%- set tlsrpt_has_messages.tlsrpt_messages = true -%}
+        {%- endif -%}
+    {%- endfor -%}
+{%- endfor -%}
+
+{%- if tlsrpt -%}
+    <div class="record-body" style="margin-bottom: 20px;">
+        <div class="record-heading">TLS Reporting
+    {%- if tlsrpt.valid -%}
+        <span class="record-label-valid"> [VALID]</span></div>
+        {%- for record in tlsrpt.records -%}
+            {{ record.txt }}
+        {%- endfor -%}
+    {%- else -%}
+        {%- if not tlsrpt.records and tlsrpt.messages -%}
+            {%- for msg in tlsrpt.messages -%}
+                {%- if msg.code == "tls_rpt.error.no.record.published" -%}
+                    </div>
+                    <span class="invalid-record">None</span>
+                {%- endif -%}
+            {%- endfor -%}
+        {%- else -%}
+            <span class="record-label-invalid"> [INVALID]</span></div>
+            {%- for record in tlsrpt.records -%}
+                {%- for tag in record.tags -%}
+                    {%- if tag.valid -%}
+                        <span>{{ tag.key }}={{ tag.value }}; </span>
+                    {%- elif not tag.valid -%}
+                        <span class="invalid-record">{{ tag.key }}={{ tag.value }}; </span>
+                    {%- endif -%}
+                {%- endfor -%}
+            {%- endfor -%}
+        {%- endif -%}
+    {%- endif -%}
+
+    {%- if tlsrpt_has_messages.tlsrpt_messages -%}
+        <div class="dkim-full-key warning-group">
+            <ul style="padding-left: 15px;">
+    {%- endif -%}
+
+    {%- if tlsrpt_has_messages.tlsrpt_messages -%}
+        {%- if tlsrpt.messages -%}
+            {%- for msg in tlsrpt.messages -%}
+                {%- if msg.level == "info" -%}
+                    <li><span class="love">Info: </span><span class="text">{{msg.text}}</span></li>
+                {%- endif -%}
+                {%- if msg.level == "warn" -%}
+                    <li><span class="love">Warning: </span><span class="text">{{msg.text}}</span></li>
+                {%- endif -%}
+                {%- if msg.level == "err" -%}
+                    <li><span class="love">Error: </span><span class="text">{{msg.text}}</span></li>
+                {%- endif -%}
+            {%- endfor -%}
+        {%- endif -%}
+        
+        {%- for record in tlsrpt.records -%}
+            {%- if record.messages -%}
+                {%- for msg in record.messages -%}
+                    {%- if msg.level == "info" -%}
+                        <li><span class="love">Info: </span>{{msg.text}}</li>
+                    {%- endif -%}
+                    {%- if msg.level == "warn" -%}
+                        <li><span class="love">Warning: </span>{{msg.text}}</li>
+                    {%- endif -%}
+                    {%- if msg.level == "err" -%}
+                        <li><span class="love">Error: </span>{{msg.text}}</li>
+                    {%- endif -%}
+                {%- endfor -%}
+            {%- endif -%}
+    
+            {%- for tag in record.tags -%}
+                {%- if tag.messages -%}
+                    {%- for msg in tag.messages -%}
+                        {%- if msg.level == "info" -%}
+                                <li><span class="love">Info: </span>{{msg.text}}</li>
+                        {%- endif -%}
+                        {%- if msg.level == "warn" -%}
+                            <li><span class="love">Warning: </span>{{msg.text}}</li>
+                        {%- endif -%}
+                        {%- if msg.level == "err" -%}
+                            <li><span class="love">Error: </span>{{msg.text}}</li>
+                        {%- endif -%}
+                    {%- endfor -%}
+                {%- endif -%}
+            {%- endfor -%}
+        {%- endfor -%}
+    {%- endif -%}
+
+    {%- if tlsrpt_has_messages.tlsrpt_messages -%}
+            </ul>
+        </div>
+    {%- endif -%}
+    
+{%- else -%}
+
+{%- endif -%}
+</div>

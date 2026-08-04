@@ -320,3 +320,49 @@ pre {
   padding-right: 10px;
   /*border-radius: 8px;*/
 }
+
+.tls-policy-wrapper {
+  margin-bottom: 1rem;
+}
+
+.tls-tags-container {
+  /* Calculate max-height for 6 lines: 6 * line-height */
+  line-height: 1.5rem; 
+  max-height: calc(1.5rem * 6); 
+  overflow: hidden;
+  transition: max-height 0.35s ease-in-out;
+  position: relative;
+}
+
+/* Optional: Fade effect at the bottom when collapsed */
+.tls-tags-container.collapsed::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 1.5rem;
+  pointer-events: none;
+}
+
+/* Expanded state allows content to flow freely */
+.tls-tags-container.expanded {
+  max-height: 2000px; /* High enough to fit long tag sets */
+}
+
+/* Style the accordion trigger button */
+.tls-toggle-btn {
+  background: none;
+  border: none;
+  color: var(--text);
+  cursor: pointer;
+  padding: 0.5rem 0 0 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  display: block;
+}
+
+.tls-toggle-btn:hover {
+  color: var(--rose);
+  /*text-decoration: underline;*/
+}

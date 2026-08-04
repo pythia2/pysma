@@ -1,0 +1,27 @@
+{% if other %}
+{% for record_type, record_list in other.items() %}
+    {% if record_type == 'TXT Records' %}
+        <div class="record-body">
+            <p class="record-heading">{{record_type}}</p>
+
+                <div class="tls-policy-wrapper">
+                    <!-- Tag Container -->
+                    <div class="tls-tags-container collapsed" id="tls-tags">
+                        {%- for record in record_list -%}
+                            {% if not record %}
+                                <span class="record-label-invalid">{{record}}</span><br>
+                            {% else %}
+                                {{record}}<br>
+                            {% endif %}
+                        {%- endfor -%}
+                    </div>
+                    
+                    <!-- Toggle Button -->
+                    <button type="button" class="tls-toggle-btn" id="tls-toggle-btn" onclick="toggleTLSPolicy()">
+                        Show More ▾
+                    </button>
+                </div>
+        </div>
+    {% endif %}
+{% endfor %}
+{% endif %}

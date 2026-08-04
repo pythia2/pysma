@@ -50,3 +50,31 @@ copyButton.addEventListener('click', async () => {
     alert('Failed to copy to clipboard.');
   }
 });
+
+function toggleTLSPolicy() {
+  const container = document.getElementById('tls-tags');
+  const btn = document.getElementById('tls-toggle-btn');
+
+  if (container.classList.contains('collapsed')) {
+    container.classList.remove('collapsed');
+    container.classList.add('expanded');
+    btn.innerHTML = 'Show Less ▴';
+  } else {
+    container.classList.remove('expanded');
+    container.classList.add('collapsed');
+    btn.innerHTML = 'Show More ▾';
+  }
+}
+
+// Optional: Hide the button altogether if there are 6 or fewer total lines
+document.addEventListener('DOMContentLoaded', () => {
+  const container = document.getElementById('tls-tags');
+  const btn = document.getElementById('tls-toggle-btn');
+  
+  // Calculate total line height needed vs current max-height
+  if (container.scrollHeight <= container.clientHeight) {
+    btn.style.display = 'none'; // No truncation needed
+    container.classList.remove('collapsed');
+  }
+});
+

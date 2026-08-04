@@ -1,6 +1,6 @@
 {% if other %}
 {% for record_type, record_list in other.items() %}
-    {% if record_type != 'domain' %}
+    {% if record_type not in ['domain', 'TXT Records'] %}
         <div class="record-body">
             <p class="record-heading">{{record_type}}</p>
 

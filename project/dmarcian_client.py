@@ -1,7 +1,8 @@
-import os
-import httpx
-import logging
 import asyncio
+import logging
+import os
+
+import httpx
 
 logger = logging.getLogger("pysma")
 
@@ -34,7 +35,6 @@ class AsyncDmarcianClient:
                 if dkim_data:
                     found_selectors = [item.get("selector") for item in dkim_data if item.get("selector")]
 
-
         try:
             if found_selectors:
                 responses = await asyncio.gather(
@@ -47,7 +47,12 @@ class AsyncDmarcianClient:
                 json_results = [response.json() for response in responses]
                 
                 return json_results
-                
+            elif query_type == "bimi":
+                response = await self.client.post(url, json=payload)
+                _ = response.raise_for_status()
+    
+                data: dict[str, object] = response.json()
+                return data["bimi"]
             else:
                 response = await self.client.post(url, json=payload)
                 _ = response.raise_for_status()
@@ -62,7 +67,7 @@ class AsyncDmarcianClient:
             logger.error(f"Network error querying Dmarcian for {query_type} on {domain}: {e}")
             return None
 
-    async def run_all1(self, domain: str, dkim_data):
+    async def run_all(self, domain: str, dkim_data):
         dmarc_result, spf_result, dkim_inspector_data, tls_rpt, mta_sts, tls_policy, bimi = await asyncio.gather(
             self.dmarcian_request("dmarc", domain, self.URL_DMARC),
             self.dmarcian_request("spf", domain, self.URL_SPF),
