@@ -366,3 +366,50 @@ pre {
   color: var(--rose);
   /*text-decoration: underline;*/
 }
+
+
+.txt-policy-wrapper {
+  margin-bottom: 1rem;
+}
+
+.txt-tags-container {
+  /* Calculate max-height for 6 lines: 6 * line-height */
+  line-height: 1.5rem; 
+  max-height: calc(1.5rem * 6); 
+  overflow: hidden;
+  transition: max-height 0.35s ease-in-out;
+  position: relative;
+}
+
+/* Optional: Fade effect at the bottom when collapsed */
+.txt-tags-container.collapsed::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 1.5rem;
+  pointer-events: none;
+}
+
+/* Expanded state allows content to flow freely */
+.txt-tags-container.expanded {
+  max-height: 2000px; /* High enough to fit long tag sets */
+}
+
+/* Style the accordion trigger button */
+.txt-toggle-btn {
+  background: none;
+  border: none;
+  color: var(--text);
+  cursor: pointer;
+  padding: 0.5rem 0 0 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  display: block;
+}
+
+.txt-toggle-btn:hover {
+  color: var(--rose);
+  /*text-decoration: underline;*/
+}

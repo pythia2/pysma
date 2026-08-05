@@ -6,7 +6,7 @@
 
                 <div class="tls-policy-wrapper">
                     <!-- Tag Container -->
-                    <div class="tls-tags-container collapsed" id="tls-tags">
+                    <div class="txt-tags-container collapsed" id="txt-tags">
                         {%- for record in record_list -%}
                             {% if not record %}
                                 <span class="record-label-invalid">{{record}}</span><br>
@@ -17,7 +17,7 @@
                     </div>
                     
                     <!-- Toggle Button -->
-                    <button type="button" class="tls-toggle-btn" id="tls-toggle-btn" onclick="toggleTLSPolicy()">
+                    <button type="button" class="txt-toggle-btn" id="txt-toggle-btn" onclick="toggleTXT()">
                         Show More ▾
                     </button>
                 </div>
