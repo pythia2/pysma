@@ -42,8 +42,7 @@ async def run_dkim_query(domain: str):
         keys_found = len(data)
         response = DKIMResponse("success", 200, keys_found, domain, data)
         return response
-    except Exception as e:
-        print(f"ERROR: {e}")
+    except Exception:
         response = DKIMResponse("fail", 500, 0, domain, data)
         return response
 
