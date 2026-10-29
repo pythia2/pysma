@@ -104,7 +104,10 @@
         </div>
     {%- endif -%}
     
-{%- else -%}
+{% elif not tlsrpt and domain %}
+    <div style="margin-bottom: 20px;">
+    <p class="record-heading">TLS Reporting</p>
+    <p class="valid-record">Error in processing... Try again.</p>
 
 {%- endif -%}
 </div>

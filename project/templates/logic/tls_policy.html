@@ -31,13 +31,13 @@
               {%- endfor -%}
             {%- endfor -%}
           </div>
-        
+
           <!-- Toggle Button -->
           <button type="button" class="tls-toggle-btn" id="tls-toggle-btn" onclick="toggleTLSPolicy()">
             Show More ▾
           </button>
         </div>
-        
+
     {%- else -%}
         {%- if not tlspolicy.records and tlspolicy.messages -%}
             {%- for msg in tlspolicy.messages -%}
@@ -79,7 +79,7 @@
                 {%- endif -%}
             {%- endfor -%}
         {%- endif -%}
-        
+
         {%- for record in tlspolicy.records -%}
             {%- if record.messages -%}
                 {%- for msg in record.messages -%}
@@ -94,7 +94,7 @@
                     {%- endif -%}
                 {%- endfor -%}
             {%- endif -%}
-    
+
             {%- for tag in record.tags -%}
                 {%- if tag.messages -%}
                     {%- for msg in tag.messages -%}
@@ -118,9 +118,11 @@
         </div>
     {%- endif -%}
 
-    
-    
-{%- else -%}
 
+
+{% elif not tlspolicy and domain %}
+<div style="margin-bottom: 20px;">
+    <p class="record-heading">TLS Policy</p>
+    <p class="valid-record">Error in processing... Try again.</p>
 {%- endif -%}
 </div>
