@@ -10,19 +10,8 @@
             {% endif %}
         {% endfor %}
 
-    {% elif not dmarc.valid %}
-        {% if dmarc.messages %}
-            {% for msg in dmarc.messages %}
-                {% if msg.code == "dmarc.error.no.record.published" %}
-
-                {% else %}
-                    <span class="record-label-invalid"> [INVALID]</span>
-                {% endif %}
-            {% endfor %}
-
-        {% else %}
-            <span class="record-label-invalid"> [INVALID]</span>
-        {% endif %}
+    {% elif not dmarc.messages or (dmarc.messages | rejectattr('code', 'equalto', 'dmarc.error.no.record.published') | list) %}
+        <span class="record-label-invalid"> [INVALID]</span>
     {% endif %}
     </div>
 
