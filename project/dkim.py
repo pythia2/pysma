@@ -1,10 +1,13 @@
 import asyncio
 import logging
+import re
 import sys
+
 from dataclasses import dataclass
 from typing import List, Optional
 from dkim_selectors import SELECTORS
 from dns.asyncresolver import Resolver
+
 
 logging.basicConfig(
     stream=sys.stdout, level=logging.INFO, format="%(levelname)s:     %(message)s"
@@ -66,29 +69,43 @@ async def async_resolve_dkim(selector: str, domain: str, resolver: Resolver):
             record: list[str] = []
             if answer.chaining_result.cnames:
                 for item in answer:
-                    remove_quotes = item.to_text().replace('" "', "")
-                    remove_space = remove_quotes.replace('"', "")
-                    record.append(remove_space)
-                return {
-                    "selector": selector,
-                    "rdtype": "CNAME",
-                    "query_name": qname,
-                    "canonical_name": answer.canonical_name.to_text(),
-                    "record": record,
-                }
-
+                    p_equals = re.search(r"\bp=", item.to_text())
+                    if p_equals:
+                        remove_quotes = item.to_text().replace('" "', "")
+                        remove_space = remove_quotes.replace('"', "")
+                        record.append(remove_space)
+                        return {
+                            "selector": selector,
+                            "rdtype": "CNAME",
+                            "query_name": qname,
+                            "canonical_name": answer.canonical_name.to_text(),
+                            "record": record,
+                        }
+                    else:
+                        pass
+                          
             else:
+                remove_quotes = answer[0].to_text().replace('" "', "")
+                remove_space = remove_quotes.replace('"', "")
+                record.append(remove_space)
+
                 for item in answer:
-                    remove_quotes = item.to_text().replace('" "', "")
-                    remove_space = remove_quotes.replace('"', "")
-                    record.append(remove_space)
-                return {
-                    "selector": selector,
-                    "rdtype": "TXT",
-                    "query_name": qname,
-                    "canonical_name": answer.canonical_name.to_text(),
-                    "record": record,
-                }
+                    p_equals = re.search(r"\bp=", item.to_text())
+                    if p_equals:
+                        remove_quotes = item.to_text().replace('" "', "")
+                        remove_space = remove_quotes.replace('"', "")
+                        record.append(remove_space)
+
+                        return {
+                            "selector": selector,
+                            "rdtype": "TXT",
+                            "query_name": qname,
+                            "canonical_name": answer.canonical_name.to_text(),
+                            "record": record,
+                        }
+                    else:
+                        pass
+
 
     except Exception:
         return None

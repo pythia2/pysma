@@ -34,6 +34,8 @@ class AsyncDmarcianClient:
             case "dkim":
                 if dkim_data:
                     found_selectors = [item.get("selector") for item in dkim_data if item.get("selector")]
+                    logger.info(found_selectors)
+                    
 
         try:
             if found_selectors:
@@ -45,6 +47,7 @@ class AsyncDmarcianClient:
                 )
                 
                 json_results = [response.json() for response in responses]
+                
                 
                 return json_results
             elif query_type == "bimi":

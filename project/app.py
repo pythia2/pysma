@@ -20,9 +20,9 @@ dmarcian_api = None
 @asynccontextmanager
 async def lifespan(app: FastAPI):
 
-    global dmarcian_api 
+    global dmarcian_api
 
-    dmarcian_api = AsyncDmarcianClient() 
+    dmarcian_api = AsyncDmarcianClient()
     logger.info("Dmarcian Async Client started.")
     yield
 
@@ -45,13 +45,13 @@ async def home(request: Request, domain: str | None = None):
     mta_sts = None
     tls_policy = None
     bimi = None
-    
-    
+
+
     if domain and dmarcian_api:
         """TODO need to strip domain"""
         dkim_data = await dkim.run_dkim_query(domain)
         dmarc_data, spf_data, dkim_inspector_data, tls_rpt, mta_sts, tls_policy, bimi = await dmarcian_api.run_all(domain, dkim_data.data)
-        query_data = await query.query_records(domain)        
+        query_data = await query.query_records(domain)
 
         """ TODO this needs its own function"""
         if dkim_inspector_data:
@@ -60,7 +60,7 @@ async def home(request: Request, domain: str | None = None):
                     if item.get("selector") == dkim_record.get("selector"):
                         dkim_record["messages"] = item["messages"]
                         dkim_record["record"] = item["records"]
-        
+
     return templates.TemplateResponse(
         request=request,
         name="index.html",
@@ -74,13 +74,12 @@ async def home(request: Request, domain: str | None = None):
             "mtasts": mta_sts,
             "tlspolicy": tls_policy,
             "bimi": bimi
-            
+
         },
     )
 
 @app.get("/api/dkim/{domain}")
 async def read_api_data(domain: str):
     dkim_data = await dkim.run_dkim_query(domain)
-    
+
     return dkim_data
-    
