@@ -70,6 +70,7 @@ function toggleTLSPolicy() {
 document.addEventListener('DOMContentLoaded', () => {
   const container = document.getElementById('tls-tags');
   const btn = document.getElementById('tls-toggle-btn');
+  if (!container || !btn) return;
   
   // Calculate total line height needed vs current max-height
   if (container.scrollHeight <= container.clientHeight) {

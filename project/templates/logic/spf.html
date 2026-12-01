@@ -8,15 +8,12 @@
     {% endif %}
 
     {% if spf.records %}
-        {% if spf.query_count == 1 %}
-            <span class="foam" style="font-size: 1rem;">Lookups: </span><span class="gold" style="font-size: 1rem;">{{ spf.query_count}}</span>
-        {% else %}
-        <span class="foam" style="font-size: 1rem;">Lookups: </span><span class="gold" style="font-size: 1rem;">{{ spf.query_count}}</span>
-        {% endif %}
-        <span class="foam" style="font-size: 1rem;">IP's: </span><span class="gold" style="font-size: 1rem;"></span><span class="gold" style="font-size: 1rem;">{{ spf.pass_ip4_count}}</span></p>
-    {% else %}
-    </p>
+        <span class="foam" style="font-size: 1rem;">Lookups:</span>
+        <span class="gold" style="font-size: 1rem;">{{ spf.query_count }}</span>
+        <span class="foam" style="font-size: 1rem;">IPv4 addresses:</span>
+        <span class="gold" style="font-size: 1rem;">{{ spf.pass_ip4_count }}</span>
     {% endif %}
+    </p>
 
 
 
@@ -104,18 +101,15 @@
     {% endif %}
 
     {% for record in spf.records %}
-        {% if record.messages %}
-            {% if record.messages.level == "info" %}
-                <li><span class="love">Info: </span>{{msg.text}}</li>
+        {% for msg in record.messages or [] %}
+            {% if msg.level == "info" %}
+                <li><span class="love">Info: </span>{{ msg.text }}</li>
+            {% elif msg.level == "warn" %}
+                <li><span class="love">Warning: </span>{{ msg.text }}</li>
+            {% elif msg.level == "err" %}
+                <li><span class="love">Error: </span>{{ msg.text }}</li>
             {% endif %}
-            {% if record.messages.level == "warn" %}
-                <li><span class="love">Warning: </span>{{msg.text}}</li>
-            {% endif %}
-            {% if record.messages.level == "err" %}
-                <li><span class="love">Error: </span>{{msg.text}}</li>
-            {% endif %}
-
-        {% endif %}
+        {% endfor %}
         {% for term in record.terms %}
 
             {% if term.result %}

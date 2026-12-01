@@ -4,11 +4,11 @@ import dns.asyncresolver
 import dns.exception
 
 
-def resolve(domain, type):
-    try:
-        return dns.resolver.resolve(domain, type)
-    except Exception as e:
-        return "Error"
+# def resolve(domain, type):
+#     try:
+#         return dns.resolver.resolve(domain, type)
+#     except Exception as e:
+#         return "Error"
 def resolve_a(domain):
     try:
         resolver = dns.resolver.Resolver()
