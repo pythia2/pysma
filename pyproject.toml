@@ -3,3 +3,6 @@ extraPaths = ["project"]
 reportUnannotatedClassAttribute = false 
 reportAny = false
 reportUnusedParameter = false
+
+[tool.ruff]
+src = ["project"]

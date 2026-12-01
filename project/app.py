@@ -2,7 +2,7 @@ import logging
 import sys
 from contextlib import asynccontextmanager
 
-import dkim as dkim
+import dkim
 import queries as query
 from dmarcian_client import AsyncDmarcianClient
 from fastapi import FastAPI, Request
