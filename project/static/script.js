@@ -66,7 +66,7 @@ function toggleTLSPolicy() {
   }
 }
 
-// Optional: Hide the button altogether if there are 6 or fewer total lines
+// TLS-Policy: Hide the button altogether if there are 6 or fewer total lines
 document.addEventListener('DOMContentLoaded', () => {
   const container = document.getElementById('tls-tags');
   const btn = document.getElementById('tls-toggle-btn');
@@ -93,7 +93,7 @@ function toggleTXT() {
   }
 }
 
-// Optional: Hide the button altogether if there are 6 or fewer total lines
+// TXT Records: Hide the button altogether if there are 6 or fewer total lines
 document.addEventListener('DOMContentLoaded', () => {
   const container = document.getElementById('txt-tags');
   const btn = document.getElementById('txt-toggle-btn');
