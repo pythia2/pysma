@@ -94,9 +94,10 @@ function toggleTXT() {
 }
 
 // Optional: Hide the button altogether if there are 6 or fewer total lines
-document.addEventListener('DOM1ContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', () => {
   const container = document.getElementById('txt-tags');
   const btn = document.getElementById('txt-toggle-btn');
+  if (!container || !btn) return;
   
   // Calculate total line height needed vs current max-height
   if (container.scrollHeight <= container.clientHeight) {

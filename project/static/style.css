@@ -1,8 +1,7 @@
-/* 1. Official Rosé Pine Color Palette */
+
 :root {
     --base: #0f0f0f;
     --surface: #1a1a1a;
-    --overlay: #212121;
     --muted: #888888;
     --subtle: #9c9c9c;
     --text: #c1c1c1;
@@ -11,11 +10,21 @@
     --rose: #d39c9b;
     --pine: #506d6e;
     --foam: #888888;
-    --iris: #888888;
     --hl-med: #333333;
     --hl-med2: #525252;
-
 }
+
+.pine { color: var(--pine); }
+.gold { color: var(--gold); }
+.muted { color: var(--muted); }
+.foam { color: var(--foam); }
+.text { color: var(--text); }
+.love { color: var(--love); }
+.subtle { color: var(--subtle); }
+.record-label-valid { color: var(--pine); }
+.record-label-invalid { color: var(--love); }
+.invalid-record { color: var(--love); }
+.valid-record { color: var(--text); }
 
 * {
     box-sizing: border-box;
@@ -30,7 +39,6 @@ body {
     font-variant-ligatures: contextual;
     display: flex;
     justify-content: center;
-    align-items: top;
     min-height: 100vh;
     padding: 30px 0px 40px 0px;
 }
@@ -75,17 +83,8 @@ body {
     user-select: none;
 }
 
-/* 5. Terminal Body & Code */
-.terminal-body {
-    padding: 24px;
-    font-size: 0.95rem;
-    line-height: 1.6;
-    overflow-x: auto; /* Adds scrollbar if data gets too wide */
-}
-
 .records-body {
     padding: 24px;
-    font-size: 0.95rem;
     line-height: 1.6;
     font-size: 1rem;
     word-wrap: break-word;
@@ -102,14 +101,6 @@ body {
     margin-bottom: 20px;
 }
 
-.prompt { color: var(--rose); font-weight: bold; }
-.path { color: var(--iris); }
-.command { color: var(--text); }
-
-/* 6. Syntax Highlighting Classes for your Jinja2 Data */
-.record-type { color: var(--iris); font-weight: bold; }
-
-
 .record-heading {
     color: var(--rose);
     font-size: 1.2rem
@@ -120,32 +111,9 @@ body {
     font-size: 1.4rem;
 }
 
-.pine { color: var(--pine); }
-.rose { color: var(--rose); }
-.gold { color: var(--gold); }
-.iris { color: var(--iris); }
-.muted { color: var(--muted); }
-.foam { color: var(--foam); }
-.text { color: var(--text); }
-.love { color: var(--love); }
-.subtle { color: var(--subtle); }
-
-.record-label-valid { color: var(--pine); }
-.record-label-invalid { color: var(--love); }
-.invalid-record { color: var(--love); }
-.valid-record { color: var(--text); }
 
 
 
-/* A pre-formatted block for raw JSON payloads if needed */
-pre {
-    background-color: var(--overlay);
-    padding: 16px;
-    border-radius: 6px;
-    margin-top: 16px;
-    color: var(--text);
-    border: 1px solid var(--hl-med2);
-}
 /* --- Form & Input Styling --- */
 .query-form {
     display: flex;
@@ -155,15 +123,12 @@ pre {
     gap: 8px;
 }
 
-.command-prefix {
-    color: var(--text);
-}
 
 .domain-input {
     font-size: 1.1rem;
     background: transparent;
     border: 1px solid var(--pine);
-    /*border-bottom: 1px dashed var(--muted);*/
+
     color: var(--gold); /* Typed text appears in the Gold theme color */
     font-family: inherit;
     padding: 6px 6px;
@@ -173,11 +138,6 @@ pre {
     border-radius: 5px;
 }
 
-.ddomain-input:focus {
-    border-bottom: 1px solid var(--iris); /* Changes to purple when clicked */
-    background-color: var(--overlay);
-    border-radius: 2px;
-}
 
 .domain-input::placeholder {
     color: var(--muted);
@@ -209,9 +169,7 @@ pre {
 .error-tooltip {
     position: relative;
     cursor: default; /* Changes cursor to a question mark */
-    /* text-decoration: underline; */
-    text-decoration-style: dotted;
-    text-decoration-color: var(--love); /* Red dotted underline */
+
 }
 
 /* 2. Build the hidden popup box */
@@ -303,23 +261,7 @@ pre {
     line-height: 1.5;
     box-shadow: inset 0 2px 4px rgba(0,0,0,0.2); /* Gives it a subtle indented terminal feel */
 }
-.grid-container {
-  display: grid;
-  /* This creates two equal-width columns */
-  grid-template-columns: 1fr 1fr;
-  /* This adds spacing between your boxes */
-  gap: 0px;
-}
 
-.grid-item {
-  /*background-color: var(--overlay);*/
-  /*padding: 0px,24px,0px,24px;*/
-  /*border: 1px solid #ddd;*/
-  margin-bottom: 20px;
-  padding-left: 10px;
-  padding-right: 10px;
-  /*border-radius: 8px;*/
-}
 
 .tls-policy-wrapper {
   margin-bottom: 1rem;
@@ -331,18 +273,6 @@ pre {
   max-height: calc(1.5rem * 6); 
   overflow: hidden;
   transition: max-height 0.35s ease-in-out;
-  position: relative;
-}
-
-/* Optional: Fade effect at the bottom when collapsed */
-.tls-tags-container.collapsed::after {
-  content: "";
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: 1.5rem;
-  pointer-events: none;
 }
 
 /* Expanded state allows content to flow freely */
@@ -367,31 +297,6 @@ pre {
   /*text-decoration: underline;*/
 }
 
-
-.txt-policy-wrapper {
-  margin-bottom: 1rem;
-}
-
-.txt-tags-container {
-  /* Calculate max-height for 6 lines: 6 * line-height */
-  line-height: 1.5rem; 
-  max-height: calc(1.5rem * 6); 
-  overflow: hidden;
-  transition: max-height 0.35s ease-in-out;
-  position: relative;
-}
-
-/* Optional: Fade effect at the bottom when collapsed */
-.txt-tags-container.collapsed::after {
-  content: "";
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: 1.5rem;
-  pointer-events: none;
-}
-
 /* Expanded state allows content to flow freely */
 .txt-tags-container.expanded {
   max-height: 2000px; /* High enough to fit long tag sets */
@@ -411,5 +316,12 @@ pre {
 
 .txt-toggle-btn:hover {
   color: var(--rose);
-  /*text-decoration: underline;*/
+}
+
+.txt-tags-container {
+  /* Calculate max-height for 6 lines: 6 * line-height */
+  line-height: 1.5rem; 
+  max-height: calc(1.5rem * 6); 
+  overflow: hidden;
+  transition: max-height 0.35s ease-in-out;
 }
