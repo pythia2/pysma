@@ -85,10 +85,6 @@ async def async_resolve_dkim(selector: str, domain: str, resolver: Resolver):
                         pass
                           
             else:
-                remove_quotes = answer[0].to_text().replace('" "', "")
-                remove_space = remove_quotes.replace('"', "")
-                record.append(remove_space)
-
                 for item in answer:
                     p_equals = re.search(r"\bp=", item.to_text())
                     if p_equals:
