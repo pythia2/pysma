@@ -4,7 +4,7 @@
     {%- set tlspolicy_has_messages.tlspolicy_messages = true -%}
 {%- endif -%}
 
-{%- for record in tlsrpt.records -%}
+{%- for record in tlspolicy.records -%}
     {%- if record.messages -%}
         {%- set tlspolicy_has_messages.tlspolicy_messages = true -%}
     {%- endif -%}

@@ -3,19 +3,10 @@
     <p class="record-heading">SPF Record
     {% if spf.valid %}
         <span class="record-label-valid"> [VALID]</span>
-    {% elif not spf.valid %}
-        {% if spf.messages %}
-            {% for msg in spf.messages %}
-                {% if msg.code == "spf.no_records" %}
-
-                {% else %}
-                    <span class="record-label-invalid"> [INVALID]</span>
-                {% endif %}
-            {% endfor %}
-        {% else %}
-            <span class="record-label-invalid"> [INVALID]</span>
-        {% endif %}
+    {% elif not spf.messages or (spf.messages | rejectattr('code', 'equalto', 'spf.no_records') | list) %}
+        <span class="record-label-invalid"> [INVALID]</span>
     {% endif %}
+
     {% if spf.records %}
         {% if spf.query_count == 1 %}
             <span class="foam" style="font-size: 1rem;">Lookups: </span><span class="gold" style="font-size: 1rem;">{{ spf.query_count}}</span>
