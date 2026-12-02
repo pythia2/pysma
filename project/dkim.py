@@ -1,4 +1,5 @@
 import asyncio
+import logging
 import re
 from dataclasses import dataclass
 
@@ -7,6 +8,8 @@ from dns.exception import DNSException
 from dns.resolver import NXDOMAIN, NoAnswer
 
 from dkim_selectors import SELECTORS
+
+logger = logging.getLogger("pysma")
 
 NAMESERVERS = ["8.8.8.8", "1.1.1.1"]
 TIMEOUT = 2
@@ -28,8 +31,6 @@ class DKIMResponse:
     domain: str
     data: list[DKIMRecord]
 
-
-
 async def run_dkim_query(domain: str):
     data = []
     try:
@@ -39,11 +40,11 @@ async def run_dkim_query(domain: str):
                 data.append(result)
         keys_found = len(data)
         response = DKIMResponse("success", 200, keys_found, domain, data)
+        logger.info(response)
         return response
     except DNSException:
         response = DKIMResponse("fail", 500, 0, domain, data)
         return response
-
 
 async def gather_dns_results(domain: str):
     resolver = Resolver(configure=False)
@@ -54,7 +55,6 @@ async def gather_dns_results(domain: str):
     results = await asyncio.gather(*tasks)
 
     return results
-
 
 async def async_resolve_dkim(selector: str, domain: str, resolver: Resolver):
     qname = f"{selector}._domainkey.{domain}"
@@ -98,5 +98,5 @@ async def async_resolve_dkim(selector: str, domain: str, resolver: Resolver):
                         pass
 
 
-    except Exception:
+    except NXDOMAIN, NoAnswer:
         return None

@@ -2,12 +2,14 @@ import logging
 import sys
 from contextlib import asynccontextmanager
 
-import dkim
-import queries as query
-from dmarcian_client import AsyncDmarcianClient
 from fastapi import FastAPI, Request
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
+
+import dkim
+import queries as query
+from dmarcian_client import AsyncDmarcianClient
+from domain_parser import extract_domain
 
 """ add - tags to jinja templating to remove whitepace on html output"""
 logging.basicConfig(
@@ -46,9 +48,9 @@ async def home(request: Request, domain: str | None = None):
     tls_policy = None
     bimi = None
 
+    domain = extract_domain(domain)
 
     if domain and dmarcian_api:
-        """TODO need to strip domain"""
         dkim_data = await dkim.run_dkim_query(domain)
         dmarc_data, spf_data, dkim_inspector_data, tls_rpt, mta_sts, tls_policy, bimi = await dmarcian_api.run_all(domain, dkim_data.data)
         query_data = await query.query_records(domain)

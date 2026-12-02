@@ -1,8 +1,7 @@
-[tool.pyright]
-extraPaths = ["project"]
-reportUnannotatedClassAttribute = false 
-reportAny = false
-reportUnusedParameter = false
+[project]
+name = "pysma"
+version = "0.1.0"
+description = "A web app for inspecting DNS records, email authentication, and mail transport policies. Leverages the dmarcian API, needs authentication"
 
 [tool.ruff]
 src = ["project"]

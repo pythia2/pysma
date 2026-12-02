@@ -5,7 +5,7 @@
             <p class="record-heading">{{record_type}}</p>
 
                 {% for record in record_list %}
-                    {% if not record %}
+                    {% if not record or 'NXDOMAIN' in record %}
                         <span class="record-label-invalid">{{record}}</span><br>
                     {% else %}
                         {{record}}<br>

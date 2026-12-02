@@ -8,7 +8,7 @@
                     <!-- Tag Container -->
                     <div class="txt-tags-container collapsed" id="txt-tags">
                         {%- for record in record_list -%}
-                            {% if not record %}
+                            {% if not record or 'NXDOMAIN' in record %}
                                 <span class="record-label-invalid">{{record}}</span><br>
                             {% else %}
                                 {{record}}<br>

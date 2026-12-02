@@ -1,67 +1,8 @@
-import dns.resolver
 import asyncio
+
 import dns.asyncresolver
 import dns.exception
-
-
-# def resolve(domain, type):
-#     try:
-#         return dns.resolver.resolve(domain, type)
-#     except Exception as e:
-#         return "Error"
-def resolve_a(domain):
-    try:
-        resolver = dns.resolver.Resolver()
-        resolver.timeout = 3.0
-        resolver.lifetime = 5.0
-        answer = resolver.resolve(domain, "A")
-        address = [rdata.address for rdata in answer]
-        data = {"name": str(answer.rrset.name), "rdtype": str(answer.rrset.rdtype), "ttl": answer.rrset.ttl, "address": address}
-        return data
-
-    except dns.resolver.NXDOMAIN:
-        data = {"name": domain, "rdtype": "NXDOMAIN", "ttl": "NXDOMAIN", "address": ["NXDOMAIN"]}
-        return data
-
-    except dns.resolver.Timeout:
-        return print("Query timed out.")
-
-    except dns.resolver.NoAnswer:
-        data = {"name": domain, "rdtype": "None", "ttl": "None", "address": ["None"]}
-        return data
-
-    except dns.resolver.NoNameservers:
-        return print("No nameservers available.")
-
-    except dns.exception.DNSException as e:
-        return f"DNS error occurred: {e}"
-
-def resolve_aaaa(domain):
-    try:
-        resolver = dns.resolver.Resolver()
-        resolver.timeout = 3.0
-        resolver.lifetime = 5.0
-        answer = resolver.resolve(domain, "AAAA")
-        address = [rdata.address for rdata in answer]
-        data = {"name": str(answer.rrset.name), "rdtype": str(answer.rrset.rdtype), "ttl": answer.rrset.ttl, "address": address}
-        return data
-
-    except dns.resolver.NXDOMAIN:
-        data = {"name": domain, "rdtype": "NXDOMAIN", "ttl": "NXDOMAIN", "address": ["NXDOMAIN"]}
-        return data
-
-    except dns.resolver.Timeout:
-        return print("Query timed out.")
-
-    except dns.resolver.NoAnswer:
-        data = {"name": domain, "rdtype": "None", "ttl": "None", "address": ["None"]}
-        return data
-
-    except dns.resolver.NoNameservers:
-        return print("No nameservers available.")
-
-    except dns.exception.DNSException as e:
-        return f"DNS error occurred: {e}"
+import dns.resolver
 
 
 async def resolve(domain, rdtype):
@@ -72,14 +13,14 @@ async def resolve(domain, rdtype):
         answers = await resolver.resolve(domain, rdtype)
         strings = [str(rdata) for rdata in answers]
         return domain, rdtype, strings
-     
+
     except dns.exception.Timeout:
         return domain, rdtype, ["Timeout"]
 
     except dns.resolver.NXDOMAIN:
-        return domain, rdtype, [None]
+        return domain, rdtype, ["NXDOMAIN"]
 
-    except Exception as e:
+    except dns.exception.DNSException:
         return domain, rdtype, [None]
 
 async def query_records(domain):
@@ -111,6 +52,76 @@ async def query_records(domain):
 
     return data
 
+def resolve_a(domain):
+    try:
+        resolver = dns.resolver.Resolver()
+        resolver.timeout = 3.0
+        resolver.lifetime = 5.0
+        answer = resolver.resolve(domain, "A")
+        rrset = answer.rrset
+
+        if rrset is None:
+            raise dns.resolver.NoAnswer
+
+        return {
+            "name": str(rrset.name),
+            "rdtype": str(rrset.rdtype),
+            "ttl": rrset.ttl,
+            "address": [rdata.address for rdata in answer],
+        }
+
+    except dns.resolver.NXDOMAIN:
+        data = {"name": domain, "rdtype": "NXDOMAIN", "ttl": "NXDOMAIN", "address": ["NXDOMAIN"]}
+        return data
+
+    except dns.resolver.Timeout:
+        return print("Query timed out.")
+
+    except dns.resolver.NoAnswer:
+        data = {"name": domain, "rdtype": "None", "ttl": "None", "address": ["None"]}
+        return data
+
+    except dns.resolver.NoNameservers:
+        return print("No nameservers available.")
+
+    except dns.exception.DNSException as e:
+        return f"DNS error occurred: {e}"
+
+def resolve_aaaa(domain):
+    try:
+        resolver = dns.resolver.Resolver()
+        resolver.timeout = 3.0
+        resolver.lifetime = 5.0
+        answer = resolver.resolve(domain, "AAAA")
+        rrset = answer.rrset
+
+        if rrset is None:
+            raise dns.resolver.NoAnswer
+
+        return {
+            "name": str(rrset.name),
+            "rdtype": str(rrset.rdtype),
+            "ttl": rrset.ttl,
+            "address": [rdata.address for rdata in answer],
+        }
+
+    except dns.resolver.NXDOMAIN:
+        data = {"name": domain, "rdtype": "NXDOMAIN", "ttl": "NXDOMAIN", "address": ["NXDOMAIN"]}
+        return data
+
+    except dns.resolver.Timeout:
+        return print("Query timed out.")
+
+    except dns.resolver.NoAnswer:
+        data = {"name": domain, "rdtype": "None", "ttl": "None", "address": ["None"]}
+        return data
+
+    except dns.resolver.NoNameservers:
+        return print("No nameservers available.")
+
+    except dns.exception.DNSException as e:
+        return f"DNS error occurred: {e}"
+
 def searchTXT(domain):
     txt_records = []
     try:
@@ -118,7 +129,5 @@ def searchTXT(domain):
         for rdata in answers:
             txt_records.append(rdata.to_text()[1:-1])
         return txt_records
-    except Exception as e:
-        return None
-
-
+    except dns.exception.DNSException as e:
+        return e
